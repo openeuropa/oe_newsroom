@@ -43,6 +43,7 @@ class NodeThemeHook {
     if (!isset($variables['attributes']['class']) || !is_array($variables['attributes']['class'])) {
       $variables['attributes']['class'] = [];
     }
+    $variables['attributes']['class'][] = 'oe-newsroom-node__subscribe-link';
     $variables['attributes']['class'][] = 'use-ajax';
     if (!isset($variables['attributes']['data-dialog-type'])) {
       $variables['attributes']['data-dialog-type'] = 'modal';
