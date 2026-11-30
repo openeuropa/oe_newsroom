@@ -7,6 +7,7 @@ namespace Drupal\oe_newsroom_node\Hook;
 use Drupal\Component\Serialization\Json;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
+use Drupal\Core\Template\AttributeHelper;
 
 /**
  * Implements theme hooks for the oe_newsroom_node module.
@@ -40,17 +41,11 @@ class NodeThemeHook {
       $variables['label'] = $this->t('Subscribe to notifications');
     }
 
-    if (!isset($variables['attributes']['class']) || !is_array($variables['attributes']['class'])) {
-      $variables['attributes']['class'] = [];
-    }
-    $variables['attributes']['class'][] = 'oe-newsroom-node__subscribe-link';
-    $variables['attributes']['class'][] = 'use-ajax';
-    if (!isset($variables['attributes']['data-dialog-type'])) {
-      $variables['attributes']['data-dialog-type'] = 'modal';
-    }
-    if (!isset($variables['attributes']['data-dialog-options'])) {
-      $variables['attributes']['data-dialog-options'] = Json::encode(['width' => 800]);
-    }
+    $variables['attributes'] = AttributeHelper::mergeCollections([
+      'class' => ['oe-newsroom-node__subscribe-link', 'use-ajax'],
+      'data-dialog-type' => 'modal',
+      'data-dialog-options' => Json::encode(['width' => 800]),
+    ], $variables['attributes']);
 
     $variables['#attached']['library'][] = 'core/drupal.dialog.ajax';
   }
