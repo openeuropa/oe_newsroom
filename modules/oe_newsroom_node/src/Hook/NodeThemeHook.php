@@ -22,7 +22,7 @@ class NodeThemeHook {
   #[Hook('theme')]
   public function theme(): array {
     return [
-      'oe_newsroom_node_subscribe_button' => [
+      'oe_newsroom_node_subscribe_link' => [
         'variables' => [
           'nid' => NULL,
           'url' => NULL,
@@ -34,9 +34,9 @@ class NodeThemeHook {
   }
 
   /**
-   * Implements template_preprocess_oe_newsroom_node_subscribe_button().
+   * Implements template_preprocess_oe_newsroom_node_subscribe_link().
    */
-  #[Hook('preprocess_oe_newsroom_node_subscribe_button')]
+  #[Hook('preprocess_oe_newsroom_node_subscribe_link')]
   public function preprocess(array &$variables): void {
     if ($variables['nid'] && !$variables['url']) {
       $variables['url'] = Url::fromRoute('oe_newsroom_node.subscribe_form', ['node' => $variables['nid']]);
@@ -50,8 +50,12 @@ class NodeThemeHook {
       $variables['attributes']['class'] = [];
     }
     $variables['attributes']['class'][] = 'use-ajax';
-    $variables['attributes']['data-dialog-type'] = 'modal';
-    $variables['attributes']['data-dialog-options'] = Json::encode(['width' => 800]);
+    if (!isset($variables['attributes']['data-dialog-type'])) {
+      $variables['attributes']['data-dialog-type'] = 'modal';
+    }
+    if (!isset($variables['attributes']['data-dialog-options'])) {
+      $variables['attributes']['data-dialog-options'] = Json::encode(['width' => 800]);
+    }
 
     $variables['#attached']['library'][] = 'core/drupal.dialog.ajax';
   }

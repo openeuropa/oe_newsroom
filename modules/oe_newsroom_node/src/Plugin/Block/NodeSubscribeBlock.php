@@ -62,7 +62,7 @@ class NodeSubscribeBlock extends BlockBase implements ContainerFactoryPluginInte
     }
 
     return [
-      '#theme' => 'oe_newsroom_node_subscribe_button',
+      '#theme' => 'oe_newsroom_node_subscribe_link',
       '#nid' => $node->id(),
     ];
   }
