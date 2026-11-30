@@ -27,14 +27,14 @@ class NodeThemeHook {
           'label' => NULL,
           'attributes' => [],
         ],
+        'initial preprocess' => static::class . ':preprocess',
       ],
     ];
   }
 
   /**
-   * Implements template_preprocess_oe_newsroom_node_subscribe_link().
+   * Initial preprocess for the subscribe link theme hook.
    */
-  #[Hook('preprocess_oe_newsroom_node_subscribe_link')]
   public function preprocess(array &$variables): void {
     if (!$variables['label']) {
       $variables['label'] = $this->t('Subscribe to notifications');
