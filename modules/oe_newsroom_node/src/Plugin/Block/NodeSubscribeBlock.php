@@ -13,6 +13,7 @@ use Drupal\Core\Plugin\Context\EntityContextDefinition;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Session\AccountInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
+use Drupal\Core\Url;
 use Drupal\oe_newsroom\Newsroom;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
@@ -63,7 +64,7 @@ class NodeSubscribeBlock extends BlockBase implements ContainerFactoryPluginInte
 
     return [
       '#theme' => 'oe_newsroom_node_subscribe_link',
-      '#nid' => $node->id(),
+      '#url' => Url::fromRoute('oe_newsroom_node.subscribe_form', ['node' => $node->id()]),
     ];
   }
 

@@ -7,7 +7,6 @@ namespace Drupal\oe_newsroom_node\Hook;
 use Drupal\Component\Serialization\Json;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\StringTranslation\StringTranslationTrait;
-use Drupal\Core\Url;
 
 /**
  * Implements theme hooks for the oe_newsroom_node module.
@@ -24,7 +23,6 @@ class NodeThemeHook {
     return [
       'oe_newsroom_node_subscribe_link' => [
         'variables' => [
-          'nid' => NULL,
           'url' => NULL,
           'label' => NULL,
           'attributes' => [],
@@ -38,10 +36,6 @@ class NodeThemeHook {
    */
   #[Hook('preprocess_oe_newsroom_node_subscribe_link')]
   public function preprocess(array &$variables): void {
-    if ($variables['nid'] && !$variables['url']) {
-      $variables['url'] = Url::fromRoute('oe_newsroom_node.subscribe_form', ['node' => $variables['nid']]);
-    }
-
     if (!$variables['label']) {
       $variables['label'] = $this->t('Subscribe to notifications');
     }
