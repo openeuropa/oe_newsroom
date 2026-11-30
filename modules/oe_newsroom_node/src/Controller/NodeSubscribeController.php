@@ -12,7 +12,7 @@ use Drupal\Core\StringTranslation\TranslationInterface;
 use Drupal\node\NodeInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Drupal\Core\Http\Exception\CacheableNotFoundHttpException;
 
 /**
  * Handles node subscription confirmation redirects.
@@ -38,8 +38,9 @@ class NodeSubscribeController implements ContainerInjectionInterface {
    *   A redirect to the node page.
    */
   public function verify(NodeInterface $node): RedirectResponse {
-    if (!$node->access('oe_newsroom_node.subscribe')) {
-      throw new NotFoundHttpException();
+    $access = $node->access('oe_newsroom_node.subscribe', NULL, TRUE);
+    if (!$access->isAllowed()) {
+      throw new CacheableNotFoundHttpException($access);
     }
 
     if ((string) $this->requestStack->getCurrentRequest()->query->get('success') === '1') {

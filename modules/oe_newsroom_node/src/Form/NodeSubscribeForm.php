@@ -18,6 +18,7 @@ use Drupal\oe_newsroom\Value\EmailAction\SendCustomizedEmail;
 use Drupal\oe_newsroom\Value\NotificationFrequency;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Drupal\Core\Http\Exception\CacheableNotFoundHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -53,8 +54,12 @@ class NodeSubscribeForm extends FormBase {
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state, ?NodeInterface $node = NULL): array {
-    if (!$node || !$node->access('oe_newsroom_node.subscribe')) {
+    if (!$node) {
       throw new NotFoundHttpException();
+    }
+    $access = $node->access('oe_newsroom_node.subscribe', NULL, TRUE);
+    if (!$access->isAllowed()) {
+      throw new CacheableNotFoundHttpException($access);
     }
 
     // Store the node id to use on submit.
