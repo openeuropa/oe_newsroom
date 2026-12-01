@@ -1,0 +1,74 @@
+# Topic does not exist — the orchestrator creates it.
+- !NewsroomRequest
+  method: GET
+  path: /newsroom/api/v1/node-notification/exists
+  query:
+    sv_id: !Stabilized.default.service_id.node_notification '1234'
+    node_id: '1'
+    key: !Capture '<signature key 0>'
+    app: !Stabilized.default.app_id test-app-id
+- !Response
+  data:
+    exists: false
+# Create a dummy notification to register the topic.
+- !NewsroomRequest
+  method: POST
+  path: /newsroom/api/v1/node-notification/create
+  data:
+    item:
+      sv_id: !Stabilized.default.service_id.node_notification '1234'
+      section_id: '17965'
+      notification_title: 'Topic registration'
+      notification_description: 'Automatically created to register the topic.'
+      notification_URL: ''
+      node_id: '1'
+      node_title: 'Topic registration'
+    key: !Capture '<signature key 1>'
+    app: !Stabilized.default.app_id test-app-id
+- !Response
+  data: 'Node notification created successfully'
+# Delete unsent notifications but keep the topic.
+- !NewsroomRequest
+  method: POST
+  path: /newsroom/api/v1/node-notification/delete
+  data:
+    item:
+      sv_id: !Stabilized.default.service_id.node_notification '1234'
+      node_id: '1'
+    key: !Capture '<signature key 2>'
+    app: !Stabilized.default.app_id test-app-id
+- !Response
+  data: 'All unsent node notifications deleted successfully'
+# New user: no subscriptions, default frequency.
+- !NewsroomRequest
+  method: GET
+  path: /newsroom/api/v1/subscriptions
+  query:
+    user_email: !Stabilized.default.email teSt@eXample.com
+    key: !Capture '<signature key 3>'
+    app: !Stabilized.default.app_id test-app-id
+- !Response
+  data: []
+# Subscribe with default frequency.
+- !NewsroomRequest
+  method: POST
+  path: /newsroom/api/v1/subscribe
+  data:
+    subscription:
+      sv_id: !Stabilized.default.service_id.node_notification '1234'
+      email: !Stabilized.default.email teSt@eXample.com
+      frequency: 2101
+      node_id: '1'
+      nomail: false
+      email_custom:
+        verify:
+          email_custom_subject: 'Confirm your subscription'
+          email_custom_redirect: 'http://web:8080/build/newsroom-node/1/subscribe-verify'
+        subscription:
+          email_custom_subject: 'You have been subscribed'
+    key: !Capture '<signature key 4>'
+    app: !Stabilized.default.app_id test-app-id
+- !Response
+  data:
+    status: pending_verification
+    message: 'Confirmation email sent. Your subscription will be activated after you click the confirmation link.'
