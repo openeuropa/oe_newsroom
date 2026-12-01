@@ -1,0 +1,47 @@
+# Topic already exists.
+- !NewsroomRequest
+  method: GET
+  path: /newsroom/api/v1/node-notification/exists
+  query:
+    sv_id: !Stabilized.default.service_id.node_notification '1234'
+    node_id: '1'
+    key: !Capture '<signature key 0>'
+    app: !Stabilized.default.app_id test-app-id
+- !Response
+  data:
+    exists: true
+# Existing user with Weekly frequency.
+- !NewsroomRequest
+  method: GET
+  path: /newsroom/api/v1/subscriptions
+  query:
+    user_email: !Stabilized.default.email teSt@eXample.com
+    key: !Capture '<signature key 1>'
+    app: !Stabilized.default.app_id test-app-id
+- !Response
+  data:
+    - frequency: Weekly
+      subscribedNotificationTopicType: []
+# Subscribe with the user's existing Weekly frequency (2103).
+- !NewsroomRequest
+  method: POST
+  path: /newsroom/api/v1/subscribe
+  data:
+    subscription:
+      sv_id: !Stabilized.default.service_id.node_notification '1234'
+      email: !Stabilized.default.email teSt@eXample.com
+      frequency: 2103
+      node_id: '1'
+      nomail: false
+      email_custom:
+        verify:
+          email_custom_subject: 'Confirm your subscription'
+          email_custom_redirect: 'http://web:8080/build/newsroom-node/1/subscribe-verify'
+        subscription:
+          email_custom_subject: 'You have been subscribed'
+    key: !Capture '<signature key 2>'
+    app: !Stabilized.default.app_id test-app-id
+- !Response
+  data:
+    status: pending_verification
+    message: 'Confirmation email sent. Your subscription will be activated after you click the confirmation link.'
