@@ -32,6 +32,34 @@ trait NodeSubscriptionVcrTrait {
       'absolute' => TRUE,
     ])->toString();
     \Drupal::service(VcrStore::class)->startReplay([
+      // The orchestrator first checks if the topic exists.
+      new TaggedValue('NewsroomRequest', [
+        'method' => 'GET',
+        'path' => '/newsroom/api/v1/node-notification/exists',
+        'query' => [
+          'sv_id' => (string) $this->newsroomTestValues->nodeNotificationServiceId,
+          'node_id' => (string) $node->id(),
+          'key' => new TaggedValue('Capture', '<signature key exists>'),
+          'app' => $this->newsroomTestValues->appId,
+        ],
+      ]),
+      new TaggedValue('Response', [
+        'data' => ['exists' => TRUE],
+      ]),
+      // Then fetches the subscriber's frequency.
+      new TaggedValue('NewsroomRequest', [
+        'method' => 'GET',
+        'path' => '/newsroom/api/v1/subscriptions',
+        'query' => [
+          'user_email' => $subscriber_email,
+          'key' => new TaggedValue('Capture', '<signature key subs>'),
+          'app' => $this->newsroomTestValues->appId,
+        ],
+      ]),
+      new TaggedValue('Response', [
+        'data' => [],
+      ]),
+      // Then the subscribe call fails.
       new TaggedValue('NewsroomRequest', [
         'method' => 'POST',
         'path' => '/newsroom/api/v1/subscribe',
