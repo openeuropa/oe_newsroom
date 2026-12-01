@@ -13,9 +13,8 @@ use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Url;
 use Drupal\Core\Utility\Error;
 use Drupal\node\NodeInterface;
-use Drupal\oe_newsroom\Endpoint\NodeSubscriptionEndpoints;
 use Drupal\oe_newsroom\Value\EmailAction\SendCustomizedEmail;
-use Drupal\oe_newsroom\Value\NotificationFrequency;
+use Drupal\oe_newsroom_node\NodeSubscriptionOrchestrator;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Drupal\Core\Http\Exception\CacheableNotFoundHttpException;
@@ -34,7 +33,7 @@ class NodeSubscribeForm extends FormBase {
   public const FORM_ID = 'oe_newsroom_node_subscribe_form';
 
   public function __construct(
-    protected NodeSubscriptionEndpoints $nodeSubscriptionEndpoints,
+    protected NodeSubscriptionOrchestrator $subscriptionOrchestrator,
     protected AccountProxyInterface $accountProxy,
     MessengerInterface $messenger,
     #[Autowire('logger.channel.oe_newsroom_node')]
@@ -128,17 +127,13 @@ class NodeSubscribeForm extends FormBase {
 
     // @todo Add event/hook to allow to set different parameters.
     try {
-      $this->nodeSubscriptionEndpoints->subscribe(
+      $this->subscriptionOrchestrator->subscribe(
         $node_id,
         $email,
-        NotificationFrequency::OnPublication,
-        // Verification email ("hard opt-in"). The confirm button leads back to
-        // the node page.
         new SendCustomizedEmail(
           subject: 'Confirm your subscription',
           redirect: $redirect_url,
         ),
-        // Success email, sent after the subscription is confirmed.
         new SendCustomizedEmail(
           subject: 'You have been subscribed',
         ),
