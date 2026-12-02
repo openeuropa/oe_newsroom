@@ -54,6 +54,7 @@ class SubscribeLinkThemeHookTest extends KernelTestBase {
     $link = $crawler->filter('a');
 
     $this->assertCount(1, $link);
+    $this->assertEquals($url->toString(), $link->attr('href'));
     $this->assertStringContainsString('use-ajax', $link->attr('class'));
     $this->assertStringContainsString('oe-newsroom-node__subscribe-link', $link->attr('class'));
     $this->assertEquals('modal', $link->attr('data-dialog-type'));
@@ -81,6 +82,7 @@ class SubscribeLinkThemeHookTest extends KernelTestBase {
     $link = $crawler->filter('a');
 
     $this->assertCount(1, $link);
+    $this->assertEquals('https://example.com/subscribe', $link->attr('href'));
     $classes = $link->attr('class');
     $this->assertStringContainsString('use-ajax', $classes);
     $this->assertStringContainsString('oe-newsroom-node__subscribe-link', $classes);
