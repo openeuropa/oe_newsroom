@@ -157,6 +157,37 @@ class NodeSubscribeBlockTest extends BrowserTestBase {
   }
 
   /**
+   * Tests inline access checks on the subscribe form and verify routes.
+   */
+  public function testRouteAccessChecks(): void {
+    $assert_session = $this->assertSession();
+    $anonymous = Role::load(RoleInterface::ANONYMOUS_ID);
+
+    $node = $this->drupalCreateNode(['type' => 'page', 'title' => 'My node']);
+
+    // Without the permission, both routes return 403.
+    $anonymous->revokePermission('subscribe to newsroom node notifications')->save();
+    $this->drupalGet('/newsroom-node/' . $node->id() . '/subscribe');
+    $assert_session->statusCodeEquals(403);
+    $this->drupalGet(Url::fromRoute('oe_newsroom_node.subscribe_verify', ['node' => $node->id()]));
+    $assert_session->statusCodeEquals(403);
+
+    // With permission, routes are accessible.
+    $this->grantPermissions($anonymous, ['subscribe to newsroom node notifications']);
+    $this->drupalGet('/newsroom-node/' . $node->id() . '/subscribe');
+    $assert_session->statusCodeEquals(200);
+
+    // An unpublished node returns 404 on the subscribe form route.
+    $unpublished_node = $this->drupalCreateNode([
+      'type' => 'page',
+      'title' => 'Unpublished node',
+      'status' => 0,
+    ]);
+    $this->drupalGet('/newsroom-node/' . $unpublished_node->id() . '/subscribe');
+    $assert_session->statusCodeEquals(404);
+  }
+
+  /**
    * Tests the confirmation controller redirect and messages.
    */
   public function testConfirmationMessage(): void {
@@ -180,7 +211,7 @@ class NodeSubscribeBlockTest extends BrowserTestBase {
     $assert_session->addressEquals($node->toUrl());
     $assert_session->pageTextContains('Something went wrong while confirming your subscription. Please try again.');
 
-    // An unpublished node is not exposed by the confirmation route.
+    // An unpublished node is denied by the confirmation route.
     $unpublished_node = $this->drupalCreateNode([
       'type' => 'page',
       'title' => 'Unpublished node',

@@ -18,6 +18,8 @@ use Drupal\oe_newsroom\Value\EmailAction\SendCustomizedEmail;
 use Drupal\oe_newsroom\Value\NotificationFrequency;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Drupal\Core\Http\Exception\CacheableNotFoundHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * A form to allow a visitor to subscribe to a node via Newsroom.
@@ -32,11 +34,11 @@ class NodeSubscribeForm extends FormBase {
   public const FORM_ID = 'oe_newsroom_node_subscribe_form';
 
   public function __construct(
-    protected readonly NodeSubscriptionEndpoints $nodeSubscriptionEndpoints,
-    protected readonly AccountProxyInterface $accountProxy,
+    protected NodeSubscriptionEndpoints $nodeSubscriptionEndpoints,
+    protected AccountProxyInterface $accountProxy,
     MessengerInterface $messenger,
     #[Autowire('logger.channel.oe_newsroom_node')]
-    protected readonly LoggerInterface $logger,
+    protected LoggerInterface $logger,
   ) {
     $this->setMessenger($messenger);
   }
@@ -52,6 +54,14 @@ class NodeSubscribeForm extends FormBase {
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state, ?NodeInterface $node = NULL): array {
+    if (!$node) {
+      throw new NotFoundHttpException();
+    }
+    $access = $node->access('oe_newsroom_node.subscribe', NULL, TRUE);
+    if (!$access->isAllowed()) {
+      throw new CacheableNotFoundHttpException($access);
+    }
+
     // Store the node id to use on submit.
     $form_state->set('node_id', (int) $node->id());
 
