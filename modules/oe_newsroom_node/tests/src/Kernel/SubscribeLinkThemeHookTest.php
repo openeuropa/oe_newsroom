@@ -65,7 +65,7 @@ class SubscribeLinkThemeHookTest extends KernelTestBase {
    * Tests that caller-supplied attributes are merged with defaults.
    */
   public function testCallerAttributes(): void {
-    $url = Url::fromRoute('<front>');
+    $url = Url::fromUri('https://example.com/subscribe');
     $build = [
       '#theme' => 'oe_newsroom_node_subscribe_link',
       '#url' => $url,
