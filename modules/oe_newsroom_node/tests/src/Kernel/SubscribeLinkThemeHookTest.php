@@ -6,6 +6,7 @@ namespace Drupal\Tests\oe_newsroom_node\Kernel;
 
 use Drupal\Core\Url;
 use Drupal\KernelTests\KernelTestBase;
+use Symfony\Component\DomCrawler\Crawler;
 
 /**
  * Tests the oe_newsroom_node_subscribe_link theme hook contract.
@@ -49,12 +50,15 @@ class SubscribeLinkThemeHookTest extends KernelTestBase {
     ];
 
     $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $crawler = new Crawler($html);
+    $link = $crawler->filter('a');
 
-    $this->assertStringContainsString('use-ajax', $html);
-    $this->assertStringContainsString('oe-newsroom-node__subscribe-link', $html);
-    $this->assertStringContainsString('data-dialog-type="modal"', $html);
-    $this->assertStringContainsString('data-dialog-options=', $html);
-    $this->assertStringContainsString('Subscribe to notifications', $html);
+    $this->assertCount(1, $link);
+    $this->assertStringContainsString('use-ajax', $link->attr('class'));
+    $this->assertStringContainsString('oe-newsroom-node__subscribe-link', $link->attr('class'));
+    $this->assertEquals('modal', $link->attr('data-dialog-type'));
+    $this->assertNotNull($link->attr('data-dialog-options'));
+    $this->assertEquals('Subscribe to notifications', trim($link->text()));
   }
 
   /**
@@ -73,17 +77,16 @@ class SubscribeLinkThemeHookTest extends KernelTestBase {
     ];
 
     $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $crawler = new Crawler($html);
+    $link = $crawler->filter('a');
 
-    // Default classes are still present.
-    $this->assertStringContainsString('use-ajax', $html);
-    $this->assertStringContainsString('oe-newsroom-node__subscribe-link', $html);
-    // Caller class is added.
-    $this->assertStringContainsString('custom-class', $html);
-    // Caller dialog options override defaults (HTML-encoded in output).
-    $this->assertStringContainsString('&quot;width&quot;:600', $html);
-    // Custom label is used.
-    $this->assertStringContainsString('Subscribe', $html);
-    $this->assertStringNotContainsString('Subscribe to notifications', $html);
+    $this->assertCount(1, $link);
+    $classes = $link->attr('class');
+    $this->assertStringContainsString('use-ajax', $classes);
+    $this->assertStringContainsString('oe-newsroom-node__subscribe-link', $classes);
+    $this->assertStringContainsString('custom-class', $classes);
+    $this->assertStringContainsString('"width":600', $link->attr('data-dialog-options'));
+    $this->assertEquals('Subscribe', trim($link->text()));
   }
 
   /**
