@@ -13,7 +13,6 @@ use Drupal\oe_newsroom\Value\EmailAction\SendDefaultEmail;
 use Drupal\oe_newsroom\Value\NotificationFrequency;
 use Drupal\oe_newsroom\Value\Sentinel\SubscriptionPending;
 use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Orchestrates the full node subscription flow.
@@ -29,7 +28,6 @@ class NodeSubscriptionOrchestrator {
   public function __construct(
     protected readonly NodeSubscriptionEndpoints $nodeSubscriptionEndpoints,
     protected readonly NodeNotificationEndpoints $nodeNotificationEndpoints,
-    #[Autowire('logger.channel.oe_newsroom_node')]
     protected readonly LoggerInterface $logger,
   ) {}
 
