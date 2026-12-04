@@ -23,7 +23,7 @@ use Psr\Log\LoggerInterface;
 class NodeSubscriptionOrchestrator {
 
   // @todo Make section_id configurable.
-  private const int DEFAULT_SECTION_ID = 17965;
+  private const DEFAULT_SECTION_ID = 17965;
 
   public function __construct(
     protected readonly NodeSubscriptionEndpoints $nodeSubscriptionEndpoints,
