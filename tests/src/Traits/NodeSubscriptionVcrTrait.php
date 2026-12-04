@@ -34,7 +34,6 @@ trait NodeSubscriptionVcrTrait {
     \Drupal::service(VcrStore::class)->startReplay([
       // The orchestrator first checks if the topic exists.
       new TaggedValue('NewsroomRequest', [
-        'method' => 'GET',
         'path' => '/newsroom/api/v1/node-notification/exists',
         'query' => [
           'sv_id' => (string) $this->newsroomTestValues->nodeNotificationServiceId,
@@ -48,7 +47,6 @@ trait NodeSubscriptionVcrTrait {
       ]),
       // Then fetches the subscriber's frequency.
       new TaggedValue('NewsroomRequest', [
-        'method' => 'GET',
         'path' => '/newsroom/api/v1/subscriptions',
         'query' => [
           'user_email' => $subscriber_email,

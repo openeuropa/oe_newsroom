@@ -1,6 +1,5 @@
 # Topic already exists.
 - !NewsroomRequest
-  method: GET
   path: /newsroom/api/v1/node-notification/exists
   query:
     sv_id: !Stabilized.default.service_id.node_notification '1234'
@@ -12,7 +11,6 @@
     exists: true
 # Existing user with Weekly frequency.
 - !NewsroomRequest
-  method: GET
   path: /newsroom/api/v1/subscriptions
   query:
     user_email: !Stabilized.default.email teSt@eXample.com
