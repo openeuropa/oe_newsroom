@@ -32,7 +32,7 @@ trait NodeSubscriptionVcrTrait {
       'absolute' => TRUE,
     ])->toString();
     \Drupal::service(VcrStore::class)->startReplay([
-      // The orchestrator first checks if the topic exists.
+      // First checks if the topic exists.
       new TaggedValue('NewsroomRequest', [
         'path' => '/newsroom/api/v1/node-notification/exists',
         'query' => [
