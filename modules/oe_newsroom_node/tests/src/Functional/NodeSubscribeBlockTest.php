@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\oe_newsroom_node\Functional;
 
 use Drupal\Core\Url;
+use Drupal\oe_newsroom\Endpoint\NodeNotificationEndpoints;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\Tests\oe_newsroom\Traits\LocalTestValuesTrait;
 use Drupal\Tests\oe_newsroom\Traits\NodeSubscriptionVcrTrait;
@@ -204,6 +205,10 @@ class NodeSubscribeBlockTest extends BrowserTestBase {
       'agree_privacy_statement' => 1,
     ], 'Subscribe');
     $assert_session->statusMessageContains('If you are not already subscribed to this content, a confirmation email will be sent to the email address provided. Please click the link in the email to confirm your subscription.', 'status');
+
+    // Verify the topic now exists after the form created it.
+    $exists = \Drupal::service(NodeNotificationEndpoints::class)->nodeNotificationExists($node->id());
+    $this->assertTrue($exists, 'The node topic should exist after subscribing.');
 
     $this->endVcr();
   }
