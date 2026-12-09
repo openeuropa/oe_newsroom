@@ -1,0 +1,94 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Drupal\Tests\oe_newsroom_node\Functional;
+
+use Drupal\Tests\BrowserTestBase;
+use Drupal\user\Entity\Role;
+use Drupal\user\RoleInterface;
+
+/**
+ * Tests the manage-subscriptions access form and block.
+ *
+ * @group oe_newsroom_node
+ */
+class ManageSubscriptionsAccessFormTest extends BrowserTestBase {
+
+  /**
+   * {@inheritdoc}
+   */
+  protected static $modules = [
+    'block',
+    'oe_newsroom_node',
+  ];
+
+  /**
+   * {@inheritdoc}
+   */
+  protected $defaultTheme = 'stark';
+
+  /**
+   * {@inheritdoc}
+   */
+  protected function setUp(): void {
+    if (version_compare(\Drupal::VERSION, '11.3', '<')) {
+      $this->markTestSkipped('This test only runs in Drupal >= 11.3.');
+    }
+
+    parent::setUp();
+
+    $this->drupalPlaceBlock('oe_newsroom_node_manage_subscriptions_access_block', [
+      'id' => 'manage_subscriptions_access',
+      'region' => 'content',
+    ]);
+  }
+
+  /**
+   * Tests route and block access use the subscribe permission.
+   */
+  public function testAccess(): void {
+    $assert_session = $this->assertSession();
+    $anonymous = Role::load(RoleInterface::ANONYMOUS_ID);
+    assert($anonymous instanceof Role);
+
+    $anonymous->revokePermission('subscribe to newsroom node notifications')->save();
+    $this->drupalGet('/manage-subscriptions');
+    $assert_session->statusCodeEquals(403);
+    $this->drupalGet('<front>');
+    $assert_session->elementNotExists('css', '#block-manage-subscriptions-access');
+
+    $this->grantPermissions($anonymous, ['subscribe to newsroom node notifications']);
+    $this->drupalGet('/manage-subscriptions');
+    $assert_session->statusCodeEquals(200);
+    $assert_session->fieldExists('email');
+    $this->drupalGet('<front>');
+    $assert_session->elementExists('css', '#block-manage-subscriptions-access');
+    $assert_session->fieldExists('email');
+  }
+
+  /**
+   * Tests validation, confirmation message and email prefilling.
+   */
+  public function testFormSubmission(): void {
+    $assert_session = $this->assertSession();
+    $this->grantPermissions(Role::load(RoleInterface::ANONYMOUS_ID), [
+      'subscribe to newsroom node notifications',
+    ]);
+
+    $this->drupalGet('/manage-subscriptions');
+    $assert_session->statusCodeEquals(200);
+
+    $this->submitForm(['email' => 'not-an-email'], 'Submit');
+    $assert_session->statusCodeEquals(200);
+    $assert_session->pageTextContains('not-an-email');
+    $assert_session->elementExists('css', '.messages--error, .messages--warning, [data-drupal-messages]');
+
+    $this->drupalGet('/manage-subscriptions');
+    $this->submitForm(['email' => 'subscriber@example.com'], 'Submit');
+    $assert_session->statusCodeEquals(200);
+    $assert_session->pageTextContains('Please check your email');
+    $assert_session->fieldValueEquals('email', 'subscriber@example.com');
+  }
+
+}

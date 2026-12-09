@@ -22,3 +22,11 @@ oe_newsroom_node.subscribe_verify:
     parameters:
       node:
         type: entity:node
+
+oe_newsroom_node.manage_subscriptions_access:
+  path: '/manage-subscriptions'
+  defaults:
+    _form: '\Drupal\oe_newsroom_node\Form\ManageSubscriptionsAccessForm'
+    _title: 'Manage subscriptions'
+  requirements:
+    _permission: 'subscribe to newsroom node notifications'
