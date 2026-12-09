@@ -13,7 +13,9 @@ use Drupal\Core\Session\AccountProxyInterface;
 use Drupal\Core\Url;
 use Drupal\Core\Utility\Error;
 use Drupal\node\NodeInterface;
+use Drupal\oe_newsroom\Endpoint\NodeNotificationEndpoints;
 use Drupal\oe_newsroom\Endpoint\NodeSubscriptionEndpoints;
+use Drupal\oe_newsroom\Exception\Api\ApiException;
 use Drupal\oe_newsroom\Value\EmailAction\SendCustomizedEmail;
 use Drupal\oe_newsroom\Value\NotificationFrequency;
 use Psr\Log\LoggerInterface;
@@ -33,8 +35,12 @@ class NodeSubscribeForm extends FormBase {
    */
   public const FORM_ID = 'oe_newsroom_node_subscribe_form';
 
+  // @todo Make section_id configurable.
+  private const DEFAULT_SECTION_ID = 17965;
+
   public function __construct(
     protected NodeSubscriptionEndpoints $nodeSubscriptionEndpoints,
+    protected NodeNotificationEndpoints $nodeNotificationEndpoints,
     protected AccountProxyInterface $accountProxy,
     MessengerInterface $messenger,
     #[Autowire('logger.channel.oe_newsroom_node')]
@@ -128,17 +134,17 @@ class NodeSubscribeForm extends FormBase {
 
     // @todo Add event/hook to allow to set different parameters.
     try {
+      $this->ensureTopicExists($node_id);
+      $frequency = $this->resolveFrequency($email);
+
       $this->nodeSubscriptionEndpoints->subscribe(
         $node_id,
         $email,
-        NotificationFrequency::OnPublication,
-        // Verification email ("hard opt-in"). The confirm button leads back to
-        // the node page.
+        $frequency,
         new SendCustomizedEmail(
           subject: 'Confirm your subscription',
           redirect: $redirect_url,
         ),
-        // Success email, sent after the subscription is confirmed.
         new SendCustomizedEmail(
           subject: 'You have been subscribed',
         ),
@@ -155,6 +161,81 @@ class NodeSubscribeForm extends FormBase {
         '%node_id' => $node_id,
       ] + Error::decodeException($e));
     }
+  }
+
+  /**
+   * Ensures the node is registered as a topic in Newsroom.
+   *
+   * If the topic does not exist, a dummy notification is created and
+   * immediately deleted (keeping the topic) so users can subscribe.
+   *
+   * @param string|int $node_id
+   *   The Drupal node ID.
+   */
+  protected function ensureTopicExists(string|int $node_id): void {
+    if ($this->nodeNotificationEndpoints->nodeNotificationExists($node_id)) {
+      return;
+    }
+
+    $this->logger->info('Node topic %node_id does not exist in Newsroom, creating it.', [
+      '%node_id' => $node_id,
+    ]);
+
+    $this->nodeNotificationEndpoints->nodeNotificationCreate(
+      section_id: self::DEFAULT_SECTION_ID,
+      notification_title: 'Topic registration',
+      notification_description: 'Automatically created to register the topic.',
+      notification_url: '',
+      node_id: $node_id,
+      node_title: 'Topic registration',
+    );
+
+    $this->nodeNotificationEndpoints->nodeNotificationDelete($node_id, delete_topic: FALSE);
+  }
+
+  /**
+   * Determines the notification frequency for a subscriber.
+   *
+   * If the user already has subscriptions, their existing frequency is
+   * preserved. Otherwise the default frequency is used.
+   *
+   * @param string $email
+   *   The subscriber's email address.
+   *
+   * @return \Drupal\oe_newsroom\Value\NotificationFrequency
+   *   The resolved frequency.
+   */
+  protected function resolveFrequency(string $email): NotificationFrequency {
+    try {
+      $subscriptions = $this->nodeSubscriptionEndpoints->subscriptions($email);
+    }
+    catch (ApiException $e) {
+      $this->logger->warning('Could not fetch subscriptions for %email, using default frequency: @message', [
+        '%email' => $email,
+        '@message' => $e->getMessage(),
+      ]);
+      return NotificationFrequency::OnPublication;
+    }
+
+    if ($subscriptions === []) {
+      return NotificationFrequency::OnPublication;
+    }
+
+    $frequency_string = $subscriptions[0]['frequency'] ?? NULL;
+    if ($frequency_string === NULL) {
+      return NotificationFrequency::OnPublication;
+    }
+
+    $frequency = NotificationFrequency::tryFrom($frequency_string);
+    if ($frequency === NULL) {
+      $this->logger->warning('Unknown frequency %frequency for %email, using default.', [
+        '%frequency' => $frequency_string,
+        '%email' => $email,
+      ]);
+      return NotificationFrequency::OnPublication;
+    }
+
+    return $frequency;
   }
 
 }
