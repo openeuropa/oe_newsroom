@@ -235,6 +235,69 @@ class NodeSubscribeBlockTest extends BrowserTestBase {
   }
 
   /**
+   * Tests subscribing when the subscriptions endpoint returns no frequency.
+   */
+  public function testFormNullFrequency(): void {
+    $assert_session = $this->assertSession();
+    $subscriber_email = $this->newsroomTestValues->subscriberEmail;
+
+    $node = $this->drupalCreateNode(['type' => 'page', 'title' => 'My node']);
+
+    $this->startVcr(__METHOD__);
+
+    $this->drupalGet('/newsroom-node/' . $node->id() . '/subscribe');
+    $this->submitForm([
+      'email' => $subscriber_email,
+      'agree_privacy_statement' => 1,
+    ], 'Subscribe');
+    $assert_session->statusMessageContains('If you are not already subscribed to this content, a confirmation email will be sent to the email address provided. Please click the link in the email to confirm your subscription.', 'status');
+
+    $this->endVcr();
+  }
+
+  /**
+   * Tests subscribing when subscriptions return unknown frequency.
+   */
+  public function testFormUnknownFrequency(): void {
+    $assert_session = $this->assertSession();
+    $subscriber_email = $this->newsroomTestValues->subscriberEmail;
+
+    $node = $this->drupalCreateNode(['type' => 'page', 'title' => 'My node']);
+
+    $this->startVcr(__METHOD__);
+
+    $this->drupalGet('/newsroom-node/' . $node->id() . '/subscribe');
+    $this->submitForm([
+      'email' => $subscriber_email,
+      'agree_privacy_statement' => 1,
+    ], 'Subscribe');
+    $assert_session->statusMessageContains('If you are not already subscribed to this content, a confirmation email will be sent to the email address provided. Please click the link in the email to confirm your subscription.', 'status');
+
+    $this->endVcr();
+  }
+
+  /**
+   * Tests subscribing when the subscriptions endpoint fails.
+   */
+  public function testFormSubscriptionsApiError(): void {
+    $assert_session = $this->assertSession();
+    $subscriber_email = $this->newsroomTestValues->subscriberEmail;
+
+    $node = $this->drupalCreateNode(['type' => 'page', 'title' => 'My node']);
+
+    $this->startVcr(__METHOD__);
+
+    $this->drupalGet('/newsroom-node/' . $node->id() . '/subscribe');
+    $this->submitForm([
+      'email' => $subscriber_email,
+      'agree_privacy_statement' => 1,
+    ], 'Subscribe');
+    $assert_session->statusMessageContains('If you are not already subscribed to this content, a confirmation email will be sent to the email address provided. Please click the link in the email to confirm your subscription.', 'status');
+
+    $this->endVcr();
+  }
+
+  /**
    * Tests the confirmation controller redirect and messages.
    */
   public function testConfirmationMessage(): void {
