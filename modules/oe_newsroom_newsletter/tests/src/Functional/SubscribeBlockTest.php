@@ -357,6 +357,52 @@ class SubscribeBlockTest extends BrowserTestBase {
   }
 
   /**
+   * Tests the message displayed when email confirmation is required.
+   */
+  public function testPendingVerificationMessage(): void {
+    $this->setApiPrivateKey();
+    $this->configureNewsroom();
+    $this->configureNewsletter();
+    $this->placeNewsletterSubscriptionBlock();
+
+    $this->grantPermissions(Role::load(Role::ANONYMOUS_ID), [
+      'subscribe to newsroom newsletters',
+    ]);
+
+    // Configure a custom success message.
+    $block = \Drupal::entityTypeManager()->getStorage('block')->load('subscribe');
+    $settings = $block->get('settings');
+    $settings['successful_subscription_message'] = 'Custom subscription success message.';
+    $block->set('settings', $settings)->save();
+
+    // Simulate a subscription requiring email confirmation.
+    $this->setNextNewsroomClientResponse(new Response(
+      200,
+      ['Content-Type' => 'application/json'],
+      Json::encode([
+        'status' => 'pending_verification',
+        'message' => 'Confirmation email sent. Your subscription will be activated after you click the confirmation link.',
+      ]),
+    ));
+
+    $this->drupalGet('<front>');
+    $assert_session = $this->assertSession();
+    $block_wrapper = $assert_session->elementExists('css', self::BLOCK_CSS_SELECTOR);
+    $page = $this->getSession()->getPage();
+
+    $page->fillField('Your e-mail', 'test@example.com');
+    $page->checkField('By checking this box, I confirm that I want to register for this service, and I agree with the privacy statement');
+    $block_wrapper->pressButton('Subscribe');
+
+    $assert_session->statusCodeEquals(200);
+    $assert_session->pageTextContains('A confirmation email has been sent. Your subscription will be activated after you click the confirmation link.');
+    $assert_session->pageTextNotContains('Custom subscription success message.');
+
+    $this->assertCount(1, $this->getNewsroomClientRequests());
+    $this->assertLastSubscribeRequest('111', 'test@example.com', 'en');
+  }
+
+  /**
    * Test the form when multiple system languages are available.
    */
   public function testSubscribeFormLanguages(): void {
