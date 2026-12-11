@@ -53,13 +53,13 @@ class ManageSubscriptionsAccessFormTest extends BrowserTestBase {
     assert($anonymous instanceof Role);
 
     $anonymous->revokePermission('subscribe to newsroom node notifications')->save();
-    $this->drupalGet('/manage-subscriptions');
+    $this->drupalGet('/newsroom-node/manage-subscriptions');
     $assert_session->statusCodeEquals(403);
     $this->drupalGet('<front>');
     $assert_session->elementNotExists('css', '#block-manage-subscriptions-access');
 
     $this->grantPermissions($anonymous, ['subscribe to newsroom node notifications']);
-    $this->drupalGet('/manage-subscriptions');
+    $this->drupalGet('/newsroom-node/manage-subscriptions');
     $assert_session->statusCodeEquals(200);
     $assert_session->fieldExists('email');
     $this->drupalGet('<front>');
@@ -76,18 +76,17 @@ class ManageSubscriptionsAccessFormTest extends BrowserTestBase {
       'subscribe to newsroom node notifications',
     ]);
 
-    $this->drupalGet('/manage-subscriptions');
+    $this->drupalGet('/newsroom-node/manage-subscriptions');
     $assert_session->statusCodeEquals(200);
 
     $this->submitForm(['email' => 'not-an-email'], 'Submit');
     $assert_session->statusCodeEquals(200);
-    $assert_session->pageTextContains('not-an-email');
-    $assert_session->elementExists('css', '.messages--error, .messages--warning, [data-drupal-messages]');
+    $assert_session->statusMessageContains('The email address not-an-email is not valid.', 'error');
 
-    $this->drupalGet('/manage-subscriptions');
+    $this->drupalGet('/newsroom-node/manage-subscriptions');
     $this->submitForm(['email' => 'subscriber@example.com'], 'Submit');
     $assert_session->statusCodeEquals(200);
-    $assert_session->pageTextContains('Please check your email');
+    $assert_session->statusMessageContains('Please check your email. You will receive a message with a link to manage your subscriptions.', 'warning');
     $assert_session->fieldValueEquals('email', 'subscriber@example.com');
   }
 
