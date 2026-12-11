@@ -24,7 +24,7 @@ oe_newsroom_node.subscribe_verify:
         type: entity:node
 
 oe_newsroom_node.manage_subscriptions_access:
-  path: '/manage-subscriptions'
+  path: '/newsroom-node/manage-subscriptions'
   defaults:
     _form: '\Drupal\oe_newsroom_node\Form\ManageSubscriptionsAccessForm'
     _title: 'Manage subscriptions'
