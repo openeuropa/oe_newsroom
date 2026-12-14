@@ -171,7 +171,12 @@ class SubscribeForm extends NewsletterFormBase {
       // Set response (if there is) into form state, if somebody need it.
       $form_state->set('subscription', $response);
 
-      $this->messenger->addStatus($this->successfulMessage ?: $response['feedbackMessage'] ?: $this->t('You have been successfully subscribed.'));
+      if (($response['status'] ?? NULL) === 'pending_verification') {
+        $this->messenger->addStatus($this->t('A confirmation email has been sent. Your subscription will be activated after you click the confirmation link.'));
+      }
+      else {
+        $this->messenger->addStatus($this->successfulMessage ?: ($response['feedbackMessage'] ?? NULL) ?: $this->t('You have been successfully subscribed.'));
+      }
     }
     catch (ClientException $e) {
       $this->messenger->addError($this->t('An error occurred while processing your request, please try again later. If the error persists, contact the site owner.'));

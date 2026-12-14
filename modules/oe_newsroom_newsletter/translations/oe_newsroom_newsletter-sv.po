@@ -36,3 +36,6 @@ msgstr "Din prenumeration har avslutats."
 
 msgid "Please select the newsletter lists you want to unsubscribe from."
 msgstr "Markera de nyhetsbrev du inte längre vill prenumerera på."
+
+msgid "A confirmation email has been sent. Your subscription will be activated after you click the confirmation link."
+msgstr "Ett bekräftelsemejl har skickats. Din prenumeration aktiveras när du klickar på bekräftelselänken."

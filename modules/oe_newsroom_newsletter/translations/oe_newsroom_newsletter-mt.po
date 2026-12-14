@@ -36,3 +36,6 @@ msgstr "L-abbonament tiegħek tħassar!"
 
 msgid "Please select the newsletter lists you want to unsubscribe from."
 msgstr "Agħżel il-listi tal-bullettini li ma tixtieqx tibqa’ abbonat għalihom."
+
+msgid "A confirmation email has been sent. Your subscription will be activated after you click the confirmation link."
+msgstr "Intbagħtet email ta' konferma. L-abbonament tiegħek se jiġi attivat wara li tikklikkja fuq il-link ta' konferma."

@@ -36,3 +36,6 @@ msgstr "Se ha dado de baja correctamente."
 
 msgid "Please select the newsletter lists you want to unsubscribe from."
 msgstr "Seleccione las listas de boletines de las que desea darse de baja."
+
+msgid "A confirmation email has been sent. Your subscription will be activated after you click the confirmation link."
+msgstr "Se ha enviado un correo electrónico de confirmación. Su suscripción se activará cuando haga clic en el enlace de confirmación."

@@ -36,3 +36,6 @@ msgstr "V-ați dezabonat."
 
 msgid "Please select the newsletter lists you want to unsubscribe from."
 msgstr "Vă rugăm să selectați listele de buletine informative de la care doriți să vă dezabonați."
+
+msgid "A confirmation email has been sent. Your subscription will be activated after you click the confirmation link."
+msgstr "A fost trimis un e-mail de confirmare. Abonamentul dumneavoastră va fi activat după ce faceți clic pe linkul de confirmare."

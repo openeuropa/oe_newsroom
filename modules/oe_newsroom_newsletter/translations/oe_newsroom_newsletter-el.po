@@ -36,3 +36,6 @@ msgstr "Απεγγραφήκατε με επιτυχία!"
 
 msgid "Please select the newsletter lists you want to unsubscribe from."
 msgstr "Επιλέξτε τους καταλόγους ενημερωτικών δελτίων από τα οποία θέλετε να απεγγραφείτε."
+
+msgid "A confirmation email has been sent. Your subscription will be activated after you click the confirmation link."
+msgstr "Στάλθηκε μήνυμα ηλεκτρονικού ταχυδρομείου επιβεβαίωσης. Η εγγραφή σας θα ενεργοποιηθεί αφού κάνετε κλικ στον σύνδεσμο επιβεβαίωσης."

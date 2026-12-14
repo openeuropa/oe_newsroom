@@ -36,3 +36,6 @@ msgstr "Tellimuse tühistamine õnnestus!"
 
 msgid "Please select the newsletter lists you want to unsubscribe from."
 msgstr "Palun valige uudiskirjad, mille tellimuse soovite tühistada."
+
+msgid "A confirmation email has been sent. Your subscription will be activated after you click the confirmation link."
+msgstr "Kinnitus-e-kiri on saadetud. Teie tellimus aktiveeritakse pärast seda, kui klõpsate kinnituslingil."

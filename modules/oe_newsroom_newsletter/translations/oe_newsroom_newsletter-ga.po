@@ -36,3 +36,6 @@ msgstr "D’éirigh leat díliostáil!"
 
 msgid "Please select the newsletter lists you want to unsubscribe from."
 msgstr "Roghnaigh na liostaí nuachtlitreacha ar mian leat díliostáil dóibh."
+
+msgid "A confirmation email has been sent. Your subscription will be activated after you click the confirmation link."
+msgstr "Seoladh ríomhphost dearbhaithe. Gníomhachtófar do shíntiús nuair a chliceálann tú ar an nasc dearbhaithe."

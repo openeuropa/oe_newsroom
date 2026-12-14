@@ -36,3 +36,6 @@ msgstr "Успешно прекратихте абонамента си!"
 
 msgid "Please select the newsletter lists you want to unsubscribe from."
 msgstr "Моля, изберете списъците с бюлетини, за които искате да прекратите абонамента."
+
+msgid "A confirmation email has been sent. Your subscription will be activated after you click the confirmation link."
+msgstr "Изпратено е имейл съобщение за потвърждение. Абонаментът ви ще бъде активиран, след като щракнете върху връзката за потвърждение."

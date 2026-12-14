@@ -36,3 +36,6 @@ msgstr "Vous avez bien été désabonné(e)!"
 
 msgid "Please select the newsletter lists you want to unsubscribe from."
 msgstr "Veuillez sélectionner les bulletins d’information desquels vous souhaitez vous désabonner."
+
+msgid "A confirmation email has been sent. Your subscription will be activated after you click the confirmation link."
+msgstr "Un courriel de confirmation a été envoyé. Votre abonnement sera activé lorsque vous aurez cliqué sur le lien de confirmation."

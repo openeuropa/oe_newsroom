@@ -182,8 +182,13 @@ final class NewsroomClient implements NewsroomClientInterface, ContainerInjectio
     }
 
     $data = Json::decode((string) $request->getBody());
-    if (empty($data)) {
-      throw new InvalidResponseException('Empty response returned by Newsroom newsletter API.');
+    if (!is_array($data) || empty($data)) {
+      throw new InvalidResponseException('Invalid response returned by Newsroom newsletter API.');
+    }
+
+    // Handle subscriptions requiring email confirmation.
+    if (($data['status'] ?? NULL) === 'pending_verification') {
+      return $data;
     }
 
     $response = NULL;
@@ -192,7 +197,7 @@ final class NewsroomClient implements NewsroomClientInterface, ContainerInjectio
     // @todo Support multiple distribution list in a better way.
     foreach ($data as $subscription_item) {
       // This will fetch only the first item found.
-      if (in_array($subscription_item['newsletterId'], $sv_ids_separated, FALSE)) {
+      if (is_array($subscription_item) && isset($subscription_item['newsletterId']) && in_array($subscription_item['newsletterId'], $sv_ids_separated, FALSE)) {
         $response = $subscription_item;
         break;
       }
@@ -201,7 +206,7 @@ final class NewsroomClient implements NewsroomClientInterface, ContainerInjectio
       return $response;
     }
 
-    throw new InvalidResponseException('Newsroom API returned a 200 response but subscription items were found in it.');
+    throw new InvalidResponseException('Newsroom API returned a 200 response but no matching subscription items were found in it.');
   }
 
   /**

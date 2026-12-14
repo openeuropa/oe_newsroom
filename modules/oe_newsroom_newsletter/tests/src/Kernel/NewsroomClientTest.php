@@ -8,10 +8,12 @@ use Drupal\Component\Serialization\Json;
 use Drupal\Core\Site\Settings;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\oe_newsroom_newsletter\Api\NewsroomClientInterface;
+use Drupal\oe_newsroom_newsletter\Exception\InvalidResponseException;
 use Drupal\oe_newsroom_newsletter_mock\Plugin\ServiceMock\NewsroomPlugin;
 use Drupal\Tests\oe_newsroom\NewsroomConfigurationTestTrait;
 use Drupal\Tests\oe_newsroom_newsletter\Traits\NewsroomClientMockTrait;
 use GuzzleHttp\Psr7\Message;
+use GuzzleHttp\Psr7\Response;
 use Psr\Http\Message\RequestInterface;
 
 /**
@@ -139,6 +141,83 @@ class NewsroomClientTest extends KernelTestBase {
       'sv_id' => '1111',
       'user_email' => 'fake@example.com',
     ], $this->getRequestQueryString($this->assertSingleRequestExecuted()));
+  }
+
+  /**
+   * Tests a subscription requiring email confirmation.
+   */
+  public function testPendingVerificationResponse(): void {
+    $response = [
+      'status' => 'pending_verification',
+      'message' => 'Confirmation email sent. Your subscription will be activated after you click the confirmation link.',
+    ];
+
+    $this->assertSame($response, $this->subscribeWithMockResponse($response));
+  }
+
+  /**
+   * Tests backward compatibility with the legacy response format.
+   */
+  public function testLegacySubscriptionResponse(): void {
+    $subscription = [
+      'responseType' => 'json',
+      'newsletterId' => '1111',
+      'status' => 'Valid',
+      'isNewSubscription' => TRUE,
+      'feedbackMessage' => 'Thanks for signing up',
+      'language' => 'en',
+    ];
+
+    $this->assertSame($subscription, $this->subscribeWithMockResponse([$subscription]));
+  }
+
+  /**
+   * Tests an unexpected subscription response.
+   */
+  public function testUnexpectedSubscriptionResponse(): void {
+    $this->expectException(InvalidResponseException::class);
+
+    $this->subscribeWithMockResponse([
+      'status' => 'error',
+      'message' => 'Invalid subscription request',
+    ]);
+  }
+
+  /**
+   * Tests an empty subscription response.
+   */
+  public function testEmptySubscriptionResponse(): void {
+    $this->expectException(InvalidResponseException::class);
+
+    $this->subscribeWithMockResponse([]);
+  }
+
+  /**
+   * Subscribes using a mocked Newsroom API response.
+   *
+   * @param array $response
+   *   The mocked API response.
+   *
+   * @return array
+   *   The subscription response.
+   */
+  protected function subscribeWithMockResponse(array $response): array {
+    $this->configureNewsroom([
+      'universe' => $this->randomMachineName(),
+      'app_id' => $this->randomMachineName(),
+      'hash_method' => 'sha256',
+      'normalised' => TRUE,
+    ]);
+
+    $this->setNextNewsroomClientResponse(new Response(
+      200,
+      ['Content-Type' => 'application/json'],
+      Json::encode($response),
+    ));
+
+    $client = $this->container->get(NewsroomClientInterface::class);
+
+    return $client->subscribe('Test@example.com', ['1111'], [], 'en');
   }
 
   /**

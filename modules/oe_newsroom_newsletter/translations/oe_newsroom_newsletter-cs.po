@@ -36,3 +36,6 @@ msgstr "Odhlášení proběhlo úspěšně!"
 
 msgid "Please select the newsletter lists you want to unsubscribe from."
 msgstr "Vyberte seznam(y) zpravodajů, u nichž chcete zrušit odběr."
+
+msgid "A confirmation email has been sent. Your subscription will be activated after you click the confirmation link."
+msgstr "Byl odeslán potvrzovací e-mail. Váš odběr bude aktivován poté, co kliknete na potvrzovací odkaz."
