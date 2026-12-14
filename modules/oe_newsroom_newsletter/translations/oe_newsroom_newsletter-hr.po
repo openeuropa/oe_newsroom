@@ -36,3 +36,6 @@ msgstr "Vaša pretplata je otkazana."
 
 msgid "Please select the newsletter lists you want to unsubscribe from."
 msgstr "Odaberite bilten za koji želite otkazati pretplatu."
+
+msgid "A confirmation email has been sent. Your subscription will be activated after you click the confirmation link."
+msgstr "Poslana je e-poruka za potvrdu. Vaša pretplata bit će aktivirana nakon što kliknete na poveznicu za potvrdu."

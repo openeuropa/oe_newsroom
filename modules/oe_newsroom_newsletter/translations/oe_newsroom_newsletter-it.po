@@ -36,3 +36,6 @@ msgstr "Iscrizione annullata correttamente!"
 
 msgid "Please select the newsletter lists you want to unsubscribe from."
 msgstr "Seleziona gli elenchi di newsletter di cui desideri cancellare l'iscrizione."
+
+msgid "A confirmation email has been sent. Your subscription will be activated after you click the confirmation link."
+msgstr "È stata inviata un'e-mail di conferma. L'iscrizione sarà attivata dopo aver cliccato sul link di conferma."

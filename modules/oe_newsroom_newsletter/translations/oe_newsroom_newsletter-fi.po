@@ -36,3 +36,6 @@ msgstr "Tilauksen peruuttaminen onnistui."
 
 msgid "Please select the newsletter lists you want to unsubscribe from."
 msgstr "Valitse uutiskirjeluettelot, joiden tilauksen haluat peruuttaa."
+
+msgid "A confirmation email has been sent. Your subscription will be activated after you click the confirmation link."
+msgstr "Vahvistussähköposti on lähetetty. Tilauksesi aktivoidaan, kun napsautat vahvistuslinkkiä."

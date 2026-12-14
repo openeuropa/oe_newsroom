@@ -36,3 +36,6 @@ msgstr "Du har nu afmeldt dig!"
 
 msgid "Please select the newsletter lists you want to unsubscribe from."
 msgstr "Vælg de nyhedsbreve, du ikke længere vil abonnere på."
+
+msgid "A confirmation email has been sent. Your subscription will be activated after you click the confirmation link."
+msgstr "Der er sendt en bekræftelsesmail. Dit abonnement aktiveres, når du klikker på bekræftelseslinket."
