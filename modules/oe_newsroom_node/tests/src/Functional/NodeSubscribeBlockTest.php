@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\oe_newsroom_node\Functional;
 
 use Drupal\Core\Url;
+use Drupal\oe_newsroom\Endpoint\NodeNotificationEndpoints;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\Tests\oe_newsroom\Traits\LocalTestValuesTrait;
 use Drupal\Tests\oe_newsroom\Traits\NodeSubscriptionVcrTrait;
@@ -185,6 +186,115 @@ class NodeSubscribeBlockTest extends BrowserTestBase {
     ]);
     $this->drupalGet('/newsroom-node/' . $unpublished_node->id() . '/subscribe');
     $assert_session->statusCodeEquals(404);
+  }
+
+  /**
+   * Tests subscribing when the notification topic does not yet exist.
+   */
+  public function testFormTopicCreation(): void {
+    $assert_session = $this->assertSession();
+    $subscriber_email = $this->newsroomTestValues->subscriberEmail;
+
+    $node = $this->drupalCreateNode(['type' => 'page', 'title' => 'My node']);
+
+    $this->startVcr(__METHOD__);
+
+    $this->drupalGet('/newsroom-node/' . $node->id() . '/subscribe');
+    $this->submitForm([
+      'email' => $subscriber_email,
+      'agree_privacy_statement' => 1,
+    ], 'Subscribe');
+    $assert_session->statusMessageContains('If you are not already subscribed to this content, a confirmation email will be sent to the email address provided. Please click the link in the email to confirm your subscription.', 'status');
+
+    // Verify the topic now exists after the form created it.
+    $exists = \Drupal::service(NodeNotificationEndpoints::class)->nodeNotificationExists($node->id());
+    $this->assertTrue($exists, 'The node topic should exist after subscribing.');
+
+    $this->endVcr();
+  }
+
+  /**
+   * Tests subscribing with a pre-existing user who has a frequency set.
+   */
+  public function testFormExistingUserFrequency(): void {
+    $assert_session = $this->assertSession();
+    $subscriber_email = $this->newsroomTestValues->subscriberEmail;
+
+    $node = $this->drupalCreateNode(['type' => 'page', 'title' => 'My node']);
+
+    $this->startVcr(__METHOD__);
+
+    $this->drupalGet('/newsroom-node/' . $node->id() . '/subscribe');
+    $this->submitForm([
+      'email' => $subscriber_email,
+      'agree_privacy_statement' => 1,
+    ], 'Subscribe');
+    $assert_session->statusMessageContains('If you are not already subscribed to this content, a confirmation email will be sent to the email address provided. Please click the link in the email to confirm your subscription.', 'status');
+
+    $this->endVcr();
+  }
+
+  /**
+   * Tests subscribing when the subscriptions endpoint returns no frequency.
+   */
+  public function testFormNullFrequency(): void {
+    $assert_session = $this->assertSession();
+    $subscriber_email = $this->newsroomTestValues->subscriberEmail;
+
+    $node = $this->drupalCreateNode(['type' => 'page', 'title' => 'My node']);
+
+    $this->startVcr(__METHOD__);
+
+    $this->drupalGet('/newsroom-node/' . $node->id() . '/subscribe');
+    $this->submitForm([
+      'email' => $subscriber_email,
+      'agree_privacy_statement' => 1,
+    ], 'Subscribe');
+    $assert_session->statusMessageContains('If you are not already subscribed to this content, a confirmation email will be sent to the email address provided. Please click the link in the email to confirm your subscription.', 'status');
+
+    $this->endVcr();
+  }
+
+  /**
+   * Tests subscribing when subscriptions return unknown frequency.
+   */
+  public function testFormUnknownFrequency(): void {
+    $assert_session = $this->assertSession();
+    $subscriber_email = $this->newsroomTestValues->subscriberEmail;
+
+    $node = $this->drupalCreateNode(['type' => 'page', 'title' => 'My node']);
+
+    $this->startVcr(__METHOD__);
+
+    $this->drupalGet('/newsroom-node/' . $node->id() . '/subscribe');
+    $this->submitForm([
+      'email' => $subscriber_email,
+      'agree_privacy_statement' => 1,
+    ], 'Subscribe');
+    $assert_session->statusMessageContains('If you are not already subscribed to this content, a confirmation email will be sent to the email address provided. Please click the link in the email to confirm your subscription.', 'status');
+
+    $this->endVcr();
+  }
+
+  /**
+   * Tests subscribing when the subscriptions endpoint fails.
+   */
+  public function testFormSubscriptionsApiError(): void {
+    $assert_session = $this->assertSession();
+    $subscriber_email = $this->newsroomTestValues->subscriberEmail;
+
+    $node = $this->drupalCreateNode(['type' => 'page', 'title' => 'My node']);
+
+    $this->startVcr(__METHOD__);
+
+    $this->drupalGet('/newsroom-node/' . $node->id() . '/subscribe');
+    $this->submitForm([
+      'email' => $subscriber_email,
+      'agree_privacy_statement' => 1,
+    ], 'Subscribe');
+    $assert_session->statusMessageContains('If you are not already subscribed to this content, a confirmation email will be sent to the email address provided. Please click the link in the email to confirm your subscription.', 'status');
+
+    $this->endVcr();
   }
 
   /**
