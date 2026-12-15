@@ -19,7 +19,7 @@
       section_id: '17965'
       notification_title: 'Topic registration'
       notification_description: 'Automatically created to register the topic.'
-      notification_URL: ''
+      notification_URL: 'http://web:8080/build/node/1'
       node_id: '1'
       node_title: 'Topic registration'
     key: !Capture '<signature key 1>'

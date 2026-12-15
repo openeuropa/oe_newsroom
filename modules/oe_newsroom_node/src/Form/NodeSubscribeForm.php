@@ -181,11 +181,15 @@ class NodeSubscribeForm extends FormBase {
       '%node_id' => $node_id,
     ]);
 
+    $node_url = Url::fromRoute('entity.node.canonical', ['node' => $node_id], [
+      'absolute' => TRUE,
+    ])->toString();
+
     $this->nodeNotificationEndpoints->nodeNotificationCreate(
       section_id: self::DEFAULT_SECTION_ID,
       notification_title: 'Topic registration',
       notification_description: 'Automatically created to register the topic.',
-      notification_url: '',
+      notification_url: $node_url,
       node_id: $node_id,
       node_title: 'Topic registration',
     );
