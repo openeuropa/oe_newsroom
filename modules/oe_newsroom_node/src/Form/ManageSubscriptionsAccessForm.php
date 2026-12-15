@@ -57,7 +57,7 @@ class ManageSubscriptionsAccessForm extends FormBase {
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     // Newsroom is not called yet; D8EMA-6057 will send the access email.
-    $this->messenger()->addWarning($this->t('Please check your email. You will receive a message with a link to manage your subscriptions.'));
+    $this->messenger()->addWarning($this->t('A confirmation email has been sent to your email address. Your request to access your subscription preferences has been sent. Please check your email to confirm your request for access.'));
     $form_state->setRebuild();
   }
 
