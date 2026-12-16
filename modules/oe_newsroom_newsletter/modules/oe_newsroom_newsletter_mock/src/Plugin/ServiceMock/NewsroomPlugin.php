@@ -65,7 +65,7 @@ class NewsroomPlugin extends PluginBase implements ServiceMockPluginInterface, C
     array $configuration,
     $plugin_id,
     $plugin_definition,
-    protected readonly StateInterface $state,
+    protected StateInterface $state,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }

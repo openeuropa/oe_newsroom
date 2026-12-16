@@ -38,8 +38,8 @@ class NewsletterUnsubscriptionBlock extends BlockBase implements ContainerFactor
     array $configuration,
     $plugin_id,
     $plugin_definition,
-    protected readonly NewsroomClientInterface $newsroomClient,
-    private readonly FormBuilderInterface $formBuilder,
+    protected NewsroomClientInterface $newsroomClient,
+    protected FormBuilderInterface $formBuilder,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);
   }

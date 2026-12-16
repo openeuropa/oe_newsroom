@@ -47,8 +47,8 @@ class NewsletterSubscriptionBlock extends BlockBase implements ContainerFactoryP
     array $configuration,
     $plugin_id,
     $plugin_definition,
-    protected readonly NewsroomClientInterface $newsroomClient,
-    private readonly FormBuilderInterface $formBuilder,
+    protected NewsroomClientInterface $newsroomClient,
+    protected FormBuilderInterface $formBuilder,
     ConfigFactoryInterface $configFactory,
   ) {
     parent::__construct($configuration, $plugin_id, $plugin_definition);

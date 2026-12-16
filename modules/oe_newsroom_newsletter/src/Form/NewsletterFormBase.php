@@ -33,11 +33,11 @@ abstract class NewsletterFormBase extends FormBase {
   use AutowireTrait;
 
   public function __construct(
-    protected readonly NewsroomClientInterface $newsroomClient,
-    protected readonly AccountProxyInterface $accountProxy,
+    protected NewsroomClientInterface $newsroomClient,
+    protected AccountProxyInterface $accountProxy,
     MessengerInterface $messenger,
     #[Autowire('logger.channel.oe_newsroom_newsletter')]
-    protected readonly LoggerInterface $logger,
+    protected LoggerInterface $logger,
   ) {
     $this->setMessenger($messenger);
   }
