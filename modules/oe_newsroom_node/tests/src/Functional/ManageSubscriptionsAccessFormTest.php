@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\oe_newsroom_node\Functional;
 
+use Drupal\oe_newsroom_node_manage_access_test\RecordingExternalAuthEndpoints;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
@@ -21,6 +22,7 @@ class ManageSubscriptionsAccessFormTest extends BrowserTestBase {
   protected static $modules = [
     'block',
     'oe_newsroom_node',
+    'oe_newsroom_node_manage_access_test',
   ];
 
   /**
@@ -86,8 +88,15 @@ class ManageSubscriptionsAccessFormTest extends BrowserTestBase {
     $this->drupalGet('/newsroom-node/manage-subscriptions');
     $this->submitForm(['email' => 'subscriber@example.com'], 'Submit');
     $assert_session->statusCodeEquals(200);
-    $assert_session->statusMessageContains('Please check your email. You will receive a message with a link to manage your subscriptions.', 'warning');
+    $assert_session->statusMessageContains('A confirmation email has been sent to your email address. Your request to access your subscription preferences has been sent. Please check your email to confirm your request for access.', 'warning');
     $assert_session->fieldValueEquals('email', 'subscriber@example.com');
+
+    $recorded = \Drupal::state()->get(RecordingExternalAuthEndpoints::STATE_KEY);
+    $this->assertIsArray($recorded);
+    $this->assertSame('subscriber@example.com', $recorded['email']);
+    $this->assertStringContainsString('/newsroom-node/manage-subscriptions', $recorded['action_url']);
+    $this->assertSame('Manage your subscriptions', $recorded['action_text']);
+    $this->assertSame('Manage your subscriptions', $recorded['custom_texts']['email_custom_subject']);
   }
 
 }

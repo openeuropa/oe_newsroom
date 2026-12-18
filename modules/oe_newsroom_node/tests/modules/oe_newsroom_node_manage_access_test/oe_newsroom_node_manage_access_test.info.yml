@@ -1,0 +1,10 @@
+name: OpenEuropa Newsroom Node manage access test
+description: Records the manage-subscriptions authentication request.
+package: Testing
+core_version_requirement: ^11.3
+
+dependencies:
+  - oe_newsroom:oe_newsroom
+  - oe_newsroom:oe_newsroom_node
+
+type: module
