@@ -6,7 +6,10 @@ namespace Drupal\oe_newsroom_node_manage_access_test;
 
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\DependencyInjection\ServiceProviderBase;
+use Drupal\oe_newsroom\Api\ApiClient;
+use Drupal\oe_newsroom\Api\NewsroomConnection;
 use Drupal\oe_newsroom\Endpoint\ExternalAuthEndpoints;
+use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * Replaces the external auth endpoint with a recorder.
@@ -19,7 +22,12 @@ class OeNewsroomNodeManageAccessTestServiceProvider extends ServiceProviderBase 
   public function alter(ContainerBuilder $container): void {
     if ($container->hasDefinition(ExternalAuthEndpoints::class)) {
       $container->getDefinition(ExternalAuthEndpoints::class)
-        ->setClass(RecordingExternalAuthEndpoints::class);
+        ->setClass(RecordingExternalAuthEndpoints::class)
+        ->setArguments([
+          new Reference(ApiClient::class),
+          new Reference(NewsroomConnection::class),
+          new Reference('state'),
+        ]);
     }
   }
 
