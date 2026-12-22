@@ -86,7 +86,7 @@ class ManageSubscriptionsAccessFormTest extends BrowserTestBase {
     $this->drupalGet('/newsroom-node/manage-subscriptions');
     $this->submitForm(['email' => 'subscriber@example.com'], 'Submit');
     $assert_session->statusCodeEquals(200);
-    $assert_session->statusMessageContains('Please check your email. You will receive a message with a link to manage your subscriptions.', 'warning');
+    $assert_session->statusMessageContains('A confirmation email has been sent to your email address. Your request to access your subscription preferences has been sent. Please check your email to confirm your request for access.', 'warning');
     $assert_session->fieldValueEquals('email', 'subscriber@example.com');
   }
 
