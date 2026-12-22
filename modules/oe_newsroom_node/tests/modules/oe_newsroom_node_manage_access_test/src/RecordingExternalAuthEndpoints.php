@@ -37,8 +37,20 @@ class RecordingExternalAuthEndpoints extends ExternalAuthEndpoints {
     string $email,
     string $action_url,
     string $action_text,
-    array $custom_texts = [],
+    ?string $email_custom_subject = NULL,
+    ?string $email_custom_header = NULL,
+    ?string $email_custom_description = NULL,
+    ?string $email_custom_action_text = NULL,
+    ?string $email_custom_footer = NULL,
   ): void {
+    $custom_texts = array_filter([
+      'email_custom_subject' => $email_custom_subject,
+      'email_custom_header' => $email_custom_header,
+      'email_custom_description' => $email_custom_description,
+      'email_custom_action_text' => $email_custom_action_text,
+      'email_custom_footer' => $email_custom_footer,
+    ], static fn (?string $value): bool => is_string($value) && $value !== '');
+
     $this->state->set(self::STATE_KEY, [
       'email' => $email,
       'action_url' => $action_url,

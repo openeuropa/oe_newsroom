@@ -14,17 +14,6 @@ use Webmozart\Assert\Assert;
  */
 class ExternalAuthEndpoints {
 
-  /**
-   * Custom authentication-email text keys accepted by Newsroom.
-   */
-  public const CUSTOM_TEXT_KEYS = [
-    'email_custom_subject',
-    'email_custom_header',
-    'email_custom_description',
-    'email_custom_action_text',
-    'email_custom_footer',
-  ];
-
   public function __construct(
     protected readonly ApiClient $apiClient,
     protected readonly NewsroomConnection $connection,
@@ -43,12 +32,16 @@ class ExternalAuthEndpoints {
    *   The url must have a path, or it will not work.
    * @param string $action_text
    *   The link text for the action link.
-   * @param array<string, string> $custom_texts
-   *   Optional custom texts for the authentication email. Supported keys:
-   *   email_custom_subject, email_custom_header, email_custom_description,
-   *   email_custom_action_text and email_custom_footer. Empty values are
-   *   omitted, so callers that only send the action text keep the previous
-   *   request.
+   * @param string|null $email_custom_subject
+   *   Optional custom subject for the authentication email.
+   * @param string|null $email_custom_header
+   *   Optional custom header for the authentication email.
+   * @param string|null $email_custom_description
+   *   Optional custom description for the authentication email.
+   * @param string|null $email_custom_action_text
+   *   Optional custom action text for the authentication email.
+   * @param string|null $email_custom_footer
+   *   Optional custom footer for the authentication email.
    *
    * @throws \Drupal\oe_newsroom\Exception\Api\ApiException
    *   The request was denied or failed.
@@ -57,7 +50,11 @@ class ExternalAuthEndpoints {
     string $email,
     string $action_url,
     string $action_text,
-    array $custom_texts = [],
+    ?string $email_custom_subject = NULL,
+    ?string $email_custom_header = NULL,
+    ?string $email_custom_description = NULL,
+    ?string $email_custom_action_text = NULL,
+    ?string $email_custom_footer = NULL,
   ): void {
     // A url without path or trailing slash, like 'http://example.com', would
     // cause errors in the current version of Newsroom, so don't even make the
@@ -76,8 +73,14 @@ class ExternalAuthEndpoints {
       'emailLink' => $action_url,
       'emailText' => $action_text,
     ];
-    foreach (self::CUSTOM_TEXT_KEYS as $key) {
-      $value = $custom_texts[$key] ?? '';
+    $custom_texts = [
+      'email_custom_subject' => $email_custom_subject,
+      'email_custom_header' => $email_custom_header,
+      'email_custom_description' => $email_custom_description,
+      'email_custom_action_text' => $email_custom_action_text,
+      'email_custom_footer' => $email_custom_footer,
+    ];
+    foreach ($custom_texts as $key => $value) {
       if (is_string($value) && $value !== '') {
         $payload[$key] = $value;
       }

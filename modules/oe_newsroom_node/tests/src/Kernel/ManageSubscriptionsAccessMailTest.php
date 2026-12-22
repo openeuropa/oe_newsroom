@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\oe_newsroom_node\Kernel;
 
 use Drupal\Core\Form\FormState;
+use Drupal\Core\Url;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\oe_newsroom\Endpoint\ExternalAuthEndpoints;
 use Drupal\oe_newsroom_node\Event\ManageSubscriptionsEmailAlterEvent;
@@ -47,27 +48,43 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
     $endpoints = $this->createMock(ExternalAuthEndpoints::class);
     $endpoints->expects($this->once())
       ->method('tokenEmail')
-      ->willReturnCallback(function (string $email, string $action_url, string $action_text, array $custom_texts) use (&$captured): void {
+      ->willReturnCallback(function (
+        string $email,
+        string $action_url,
+        string $action_text,
+        ?string $email_custom_subject = NULL,
+        ?string $email_custom_header = NULL,
+        ?string $email_custom_description = NULL,
+        ?string $email_custom_action_text = NULL,
+        ?string $email_custom_footer = NULL,
+      ) use (&$captured): void {
         $captured = [
           'email' => $email,
           'action_url' => $action_url,
           'action_text' => $action_text,
-          'custom_texts' => $custom_texts,
+          'email_custom_subject' => $email_custom_subject,
+          'email_custom_header' => $email_custom_header,
+          'email_custom_description' => $email_custom_description,
+          'email_custom_action_text' => $email_custom_action_text,
+          'email_custom_footer' => $email_custom_footer,
         ];
       });
     $this->container->set(ExternalAuthEndpoints::class, $endpoints);
 
     $this->submitAccessForm('subscriber@example.com');
 
-    $this->assertSame('subscriber@example.com', $captured['email']);
-    $this->assertStringContainsString('/newsroom-node/manage-subscriptions', $captured['action_url']);
-    $this->assertNotFalse(parse_url($captured['action_url'], PHP_URL_PATH));
-    $this->assertSame('Manage your subscriptions', $captured['action_text']);
-    $this->assertSame('Manage your subscriptions', $captured['custom_texts']['email_custom_subject']);
-    $this->assertSame('Hello,', $captured['custom_texts']['email_custom_header']);
-    $this->assertStringContainsString('valid for 4 hours', $captured['custom_texts']['email_custom_description']);
-    $this->assertSame('Manage your subscriptions', $captured['custom_texts']['email_custom_action_text']);
-    $this->assertSame('If you did not request this email, you can ignore it.', $captured['custom_texts']['email_custom_footer']);
+    $this->assertSame([
+      'email' => 'subscriber@example.com',
+      'action_url' => Url::fromRoute('oe_newsroom_node.manage_subscriptions_access', [], [
+        'absolute' => TRUE,
+      ])->toString(),
+      'action_text' => 'Manage your subscriptions',
+      'email_custom_subject' => 'Manage your subscriptions',
+      'email_custom_header' => 'Hello,',
+      'email_custom_description' => 'You asked to manage your subscriptions. Use the button below to review them. This link is valid for 4 hours.',
+      'email_custom_action_text' => 'Manage your subscriptions',
+      'email_custom_footer' => 'If you did not request this email, you can ignore it.',
+    ], $captured);
 
     $messages = $this->container->get('messenger')->messagesByType('warning');
     $this->assertNotEmpty($messages);
@@ -82,11 +99,25 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
     $endpoints = $this->createMock(ExternalAuthEndpoints::class);
     $endpoints->expects($this->once())
       ->method('tokenEmail')
-      ->willReturnCallback(function (string $email, string $action_url, string $action_text, array $custom_texts) use (&$captured): void {
+      ->willReturnCallback(function (
+        string $email,
+        string $action_url,
+        string $action_text,
+        ?string $email_custom_subject = NULL,
+        ?string $email_custom_header = NULL,
+        ?string $email_custom_description = NULL,
+        ?string $email_custom_action_text = NULL,
+        ?string $email_custom_footer = NULL,
+      ) use (&$captured): void {
         $captured = [
+          'email' => $email,
           'action_url' => $action_url,
           'action_text' => $action_text,
-          'custom_texts' => $custom_texts,
+          'email_custom_subject' => $email_custom_subject,
+          'email_custom_header' => $email_custom_header,
+          'email_custom_description' => $email_custom_description,
+          'email_custom_action_text' => $email_custom_action_text,
+          'email_custom_footer' => $email_custom_footer,
         ];
       });
     $this->container->set(ExternalAuthEndpoints::class, $endpoints);
@@ -104,9 +135,16 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
 
     $this->submitAccessForm('subscriber@example.com');
 
-    $this->assertSame('https://ema.example/manage-subscriptions/review', $captured['action_url']);
-    $this->assertSame('Review subscriptions', $captured['action_text']);
-    $this->assertSame('Your subscription link', $captured['custom_texts']['email_custom_subject']);
+    $this->assertSame([
+      'email' => 'subscriber@example.com',
+      'action_url' => 'https://ema.example/manage-subscriptions/review',
+      'action_text' => 'Review subscriptions',
+      'email_custom_subject' => 'Your subscription link',
+      'email_custom_header' => 'Hello,',
+      'email_custom_description' => 'You asked to manage your subscriptions. Use the button below to review them. This link is valid for 4 hours.',
+      'email_custom_action_text' => 'Manage your subscriptions',
+      'email_custom_footer' => 'If you did not request this email, you can ignore it.',
+    ], $captured);
   }
 
   /**

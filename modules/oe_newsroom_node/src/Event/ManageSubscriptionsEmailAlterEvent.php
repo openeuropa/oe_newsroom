@@ -22,8 +22,6 @@ class ManageSubscriptionsEmailAlterEvent extends Event {
   /**
    * Constructs a ManageSubscriptionsEmailAlterEvent.
    *
-   * @param string $email
-   *   The email address submitted in the form.
    * @param string $actionUrl
    *   Absolute URL the authentication link returns to.
    * @param string $actionText
@@ -32,21 +30,16 @@ class ManageSubscriptionsEmailAlterEvent extends Event {
    *   Custom email texts keyed by the Newsroom parameter names.
    */
   public function __construct(
-    protected string $email,
     protected string $actionUrl,
     protected string $actionText,
     protected array $customTexts,
   ) {}
 
   /**
-   * Gets the email address.
-   */
-  public function getEmail(): string {
-    return $this->email;
-  }
-
-  /**
    * Gets the authentication link destination.
+   *
+   * @return string
+   *   Absolute URL the authentication link returns to.
    */
   public function getActionUrl(): string {
     return $this->actionUrl;
@@ -56,6 +49,9 @@ class ManageSubscriptionsEmailAlterEvent extends Event {
    * Sets the authentication link destination.
    *
    * The URL must include a path. Newsroom rejects a URL without one.
+   *
+   * @param string $action_url
+   *   Absolute URL the authentication link returns to.
    */
   public function setActionUrl(string $action_url): void {
     $this->actionUrl = $action_url;
@@ -63,6 +59,9 @@ class ManageSubscriptionsEmailAlterEvent extends Event {
 
   /**
    * Gets the button text.
+   *
+   * @return string
+   *   Button text sent as the legacy emailText parameter.
    */
   public function getActionText(): string {
     return $this->actionText;
@@ -70,6 +69,9 @@ class ManageSubscriptionsEmailAlterEvent extends Event {
 
   /**
    * Sets the button text.
+   *
+   * @param string $action_text
+   *   Button text sent as the legacy emailText parameter.
    */
   public function setActionText(string $action_text): void {
     $this->actionText = $action_text;

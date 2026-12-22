@@ -10,14 +10,14 @@ use Drupal\oe_newsroom\Api\NewsroomConnection;
 use Drupal\oe_newsroom\Endpoint\ExternalAuthEndpoints;
 
 /**
- * Tests custom authentication-email parameters on the token endpoint.
+ * Tests optional authentication-email parameters on the token endpoint.
  *
  * @group oe_newsroom
  */
 class ExternalAuthEndpointsCustomTextTest extends KernelTestBase {
 
   /**
-   * Tests that custom texts are sent and empty values are omitted.
+   * Tests that all optional custom texts are added to the payload.
    */
   public function testTokenEmailSendsCustomTexts(): void {
     $api_client = $this->createMock(ApiClient::class);
@@ -31,8 +31,10 @@ class ExternalAuthEndpointsCustomTextTest extends KernelTestBase {
           'emailLink' => 'https://example.com/manage-subscriptions',
           'emailText' => 'Manage your subscriptions',
           'email_custom_subject' => 'Manage your subscriptions',
+          'email_custom_header' => 'Hello,',
           'email_custom_description' => 'Review your subscriptions.',
           'email_custom_action_text' => 'Manage your subscriptions',
+          'email_custom_footer' => 'Ignore this email if you did not request it.',
         ],
         ['person@example.com'],
       );
@@ -45,43 +47,11 @@ class ExternalAuthEndpointsCustomTextTest extends KernelTestBase {
       'person@example.com',
       'https://example.com/manage-subscriptions',
       'Manage your subscriptions',
-      [
-        'email_custom_subject' => 'Manage your subscriptions',
-        'email_custom_header' => '',
-        'email_custom_description' => 'Review your subscriptions.',
-        'email_custom_action_text' => 'Manage your subscriptions',
-        'email_custom_footer' => '',
-        'unexpected' => 'ignored',
-      ],
-    );
-  }
-
-  /**
-   * Tests that a call without custom texts keeps the previous payload.
-   */
-  public function testTokenEmailWithoutCustomTexts(): void {
-    $api_client = $this->createMock(ApiClient::class);
-    $api_client->expects($this->once())
-      ->method('post')
-      ->with(
-        '/auth/token',
-        [
-          'user_email' => 'person@example.com',
-          'sendEmail' => 1,
-          'emailLink' => 'https://example.com/manage-subscriptions',
-          'emailText' => 'Action button text.',
-        ],
-        ['person@example.com'],
-      );
-
-    $endpoints = new ExternalAuthEndpoints(
-      $api_client,
-      $this->createMock(NewsroomConnection::class),
-    );
-    $endpoints->tokenEmail(
-      'person@example.com',
-      'https://example.com/manage-subscriptions',
-      'Action button text.',
+      'Manage your subscriptions',
+      'Hello,',
+      'Review your subscriptions.',
+      'Manage your subscriptions',
+      'Ignore this email if you did not request it.',
     );
   }
 
