@@ -99,9 +99,10 @@ class ManageSubscriptionsAccessForm extends FormBase {
       [
         'email_custom_subject' => (string) $this->t('Manage your subscriptions'),
         'email_custom_header' => (string) $this->t('Hello,'),
-        'email_custom_description' => (string) $this->t('You asked to manage your subscriptions. Use the button below to review them. This link is valid for 4 hours.'),
+        'email_custom_description' => (string) $this->t('You asked to manage your subscriptions. Use the button below to review them.'),
         'email_custom_action_text' => $action_text,
-        'email_custom_footer' => (string) $this->t('If you did not request this email, you can ignore it.'),
+        'email_custom_link_valid_until' => (string) $this->t('This link is valid for 4 hours.'),
+        'email_custom_ignore_email' => (string) $this->t('If you did not request this email, you can ignore it.'),
       ],
     );
     $this->eventDispatcher->dispatch($event, ManageSubscriptionsEmailAlterEvent::EVENT_NAME);
@@ -116,6 +117,8 @@ class ManageSubscriptionsAccessForm extends FormBase {
         $custom_texts['email_custom_header'] ?? NULL,
         $custom_texts['email_custom_description'] ?? NULL,
         $custom_texts['email_custom_action_text'] ?? NULL,
+        $custom_texts['email_custom_link_valid_until'] ?? NULL,
+        $custom_texts['email_custom_ignore_email'] ?? NULL,
         $custom_texts['email_custom_footer'] ?? NULL,
       );
     }

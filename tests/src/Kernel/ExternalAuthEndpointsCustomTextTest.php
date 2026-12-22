@@ -34,7 +34,9 @@ class ExternalAuthEndpointsCustomTextTest extends KernelTestBase {
           'email_custom_header' => 'Hello,',
           'email_custom_description' => 'Review your subscriptions.',
           'email_custom_action_text' => 'Manage your subscriptions',
-          'email_custom_footer' => 'Ignore this email if you did not request it.',
+          'email_custom_link_valid_until' => 'This link is valid for 4 hours.',
+          'email_custom_ignore_email' => 'Ignore this email if you did not request it.',
+          'email_custom_footer' => 'Need help? Contact support.',
         ],
         ['person@example.com'],
       );
@@ -51,7 +53,9 @@ class ExternalAuthEndpointsCustomTextTest extends KernelTestBase {
       'Hello,',
       'Review your subscriptions.',
       'Manage your subscriptions',
+      'This link is valid for 4 hours.',
       'Ignore this email if you did not request it.',
+      'Need help? Contact support.',
     );
   }
 

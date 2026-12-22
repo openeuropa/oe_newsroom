@@ -99,9 +99,10 @@ class ManageSubscriptionsAccessFormTest extends BrowserTestBase {
     $this->assertSame([
       'email_custom_subject' => 'Manage your subscriptions',
       'email_custom_header' => 'Hello,',
-      'email_custom_description' => 'You asked to manage your subscriptions. Use the button below to review them. This link is valid for 4 hours.',
+      'email_custom_description' => 'You asked to manage your subscriptions. Use the button below to review them.',
       'email_custom_action_text' => 'Manage your subscriptions',
-      'email_custom_footer' => 'If you did not request this email, you can ignore it.',
+      'email_custom_link_valid_until' => 'This link is valid for 4 hours.',
+      'email_custom_ignore_email' => 'If you did not request this email, you can ignore it.',
     ], $recorded['custom_texts']);
   }
 

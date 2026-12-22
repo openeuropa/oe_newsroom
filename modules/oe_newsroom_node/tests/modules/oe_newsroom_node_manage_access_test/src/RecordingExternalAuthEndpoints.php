@@ -41,6 +41,8 @@ class RecordingExternalAuthEndpoints extends ExternalAuthEndpoints {
     ?string $email_custom_header = NULL,
     ?string $email_custom_description = NULL,
     ?string $email_custom_action_text = NULL,
+    ?string $email_custom_link_valid_until = NULL,
+    ?string $email_custom_ignore_email = NULL,
     ?string $email_custom_footer = NULL,
   ): void {
     $custom_texts = array_filter([
@@ -48,6 +50,8 @@ class RecordingExternalAuthEndpoints extends ExternalAuthEndpoints {
       'email_custom_header' => $email_custom_header,
       'email_custom_description' => $email_custom_description,
       'email_custom_action_text' => $email_custom_action_text,
+      'email_custom_link_valid_until' => $email_custom_link_valid_until,
+      'email_custom_ignore_email' => $email_custom_ignore_email,
       'email_custom_footer' => $email_custom_footer,
     ], static fn (?string $value): bool => is_string($value) && $value !== '');
 

@@ -56,6 +56,8 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
         ?string $email_custom_header = NULL,
         ?string $email_custom_description = NULL,
         ?string $email_custom_action_text = NULL,
+        ?string $email_custom_link_valid_until = NULL,
+        ?string $email_custom_ignore_email = NULL,
         ?string $email_custom_footer = NULL,
       ) use (&$captured): void {
         $captured = [
@@ -66,6 +68,8 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
           'email_custom_header' => $email_custom_header,
           'email_custom_description' => $email_custom_description,
           'email_custom_action_text' => $email_custom_action_text,
+          'email_custom_link_valid_until' => $email_custom_link_valid_until,
+          'email_custom_ignore_email' => $email_custom_ignore_email,
           'email_custom_footer' => $email_custom_footer,
         ];
       });
@@ -81,9 +85,11 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
       'action_text' => 'Manage your subscriptions',
       'email_custom_subject' => 'Manage your subscriptions',
       'email_custom_header' => 'Hello,',
-      'email_custom_description' => 'You asked to manage your subscriptions. Use the button below to review them. This link is valid for 4 hours.',
+      'email_custom_description' => 'You asked to manage your subscriptions. Use the button below to review them.',
       'email_custom_action_text' => 'Manage your subscriptions',
-      'email_custom_footer' => 'If you did not request this email, you can ignore it.',
+      'email_custom_link_valid_until' => 'This link is valid for 4 hours.',
+      'email_custom_ignore_email' => 'If you did not request this email, you can ignore it.',
+      'email_custom_footer' => NULL,
     ], $captured);
 
     $messages = $this->container->get('messenger')->messagesByType('warning');
@@ -107,6 +113,8 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
         ?string $email_custom_header = NULL,
         ?string $email_custom_description = NULL,
         ?string $email_custom_action_text = NULL,
+        ?string $email_custom_link_valid_until = NULL,
+        ?string $email_custom_ignore_email = NULL,
         ?string $email_custom_footer = NULL,
       ) use (&$captured): void {
         $captured = [
@@ -117,6 +125,8 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
           'email_custom_header' => $email_custom_header,
           'email_custom_description' => $email_custom_description,
           'email_custom_action_text' => $email_custom_action_text,
+          'email_custom_link_valid_until' => $email_custom_link_valid_until,
+          'email_custom_ignore_email' => $email_custom_ignore_email,
           'email_custom_footer' => $email_custom_footer,
         ];
       });
@@ -129,6 +139,8 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
         $event->setActionText('Review subscriptions');
         $texts = $event->getCustomTexts();
         $texts['email_custom_subject'] = 'Your subscription link';
+        $texts['email_custom_link_valid_until'] = 'Please confirm within 4 hours.';
+        $texts['email_custom_ignore_email'] = 'You can ignore this email.';
         $event->setCustomTexts($texts);
       },
     );
@@ -141,9 +153,11 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
       'action_text' => 'Review subscriptions',
       'email_custom_subject' => 'Your subscription link',
       'email_custom_header' => 'Hello,',
-      'email_custom_description' => 'You asked to manage your subscriptions. Use the button below to review them. This link is valid for 4 hours.',
+      'email_custom_description' => 'You asked to manage your subscriptions. Use the button below to review them.',
       'email_custom_action_text' => 'Manage your subscriptions',
-      'email_custom_footer' => 'If you did not request this email, you can ignore it.',
+      'email_custom_link_valid_until' => 'Please confirm within 4 hours.',
+      'email_custom_ignore_email' => 'You can ignore this email.',
+      'email_custom_footer' => NULL,
     ], $captured);
   }
 

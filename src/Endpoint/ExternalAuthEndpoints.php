@@ -40,6 +40,10 @@ class ExternalAuthEndpoints {
    *   Optional custom description for the authentication email.
    * @param string|null $email_custom_action_text
    *   Optional custom action text for the authentication email.
+   * @param string|null $email_custom_link_valid_until
+   *   Optional custom text shown under the action button.
+   * @param string|null $email_custom_ignore_email
+   *   Optional custom text shown after the panel.
    * @param string|null $email_custom_footer
    *   Optional custom footer for the authentication email.
    *
@@ -54,6 +58,8 @@ class ExternalAuthEndpoints {
     ?string $email_custom_header = NULL,
     ?string $email_custom_description = NULL,
     ?string $email_custom_action_text = NULL,
+    ?string $email_custom_link_valid_until = NULL,
+    ?string $email_custom_ignore_email = NULL,
     ?string $email_custom_footer = NULL,
   ): void {
     // A url without path or trailing slash, like 'http://example.com', would
@@ -78,6 +84,8 @@ class ExternalAuthEndpoints {
       'email_custom_header' => $email_custom_header,
       'email_custom_description' => $email_custom_description,
       'email_custom_action_text' => $email_custom_action_text,
+      'email_custom_link_valid_until' => $email_custom_link_valid_until,
+      'email_custom_ignore_email' => $email_custom_ignore_email,
       'email_custom_footer' => $email_custom_footer,
     ];
     foreach ($custom_texts as $key => $value) {
