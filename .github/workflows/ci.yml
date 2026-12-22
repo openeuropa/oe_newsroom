@@ -9,3 +9,5 @@ on:
 jobs:
   automated-tests:
     uses: openeuropa/github-ci/.github/workflows/drupal-ci.yml@main
+    with:
+      core_versions: '["~11.4.0"]'
