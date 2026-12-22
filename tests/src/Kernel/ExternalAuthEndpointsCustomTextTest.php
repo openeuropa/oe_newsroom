@@ -8,6 +8,7 @@ use Drupal\KernelTests\KernelTestBase;
 use Drupal\oe_newsroom\Api\ApiClient;
 use Drupal\oe_newsroom\Api\NewsroomConnection;
 use Drupal\oe_newsroom\Endpoint\ExternalAuthEndpoints;
+use Drupal\oe_newsroom\Value\AuthEmailTexts;
 
 /**
  * Tests optional authentication-email parameters on the token endpoint.
@@ -49,13 +50,15 @@ class ExternalAuthEndpointsCustomTextTest extends KernelTestBase {
       'person@example.com',
       'https://example.com/manage-subscriptions',
       'Manage your subscriptions',
-      'Manage your subscriptions',
-      'Hello,',
-      'Review your subscriptions.',
-      'Manage your subscriptions',
-      'This link is valid for 4 hours.',
-      'Ignore this email if you did not request it.',
-      'Need help? Contact support.',
+      new AuthEmailTexts(
+        subject: 'Manage your subscriptions',
+        header: 'Hello,',
+        description: 'Review your subscriptions.',
+        actionText: 'Manage your subscriptions',
+        linkValidUntil: 'This link is valid for 4 hours.',
+        ignoreEmail: 'Ignore this email if you did not request it.',
+        footer: 'Need help? Contact support.',
+      ),
     );
   }
 

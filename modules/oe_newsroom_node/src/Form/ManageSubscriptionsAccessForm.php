@@ -10,6 +10,7 @@ use Drupal\Core\StringTranslation\TranslationInterface;
 use Drupal\Core\Url;
 use Drupal\oe_newsroom\Endpoint\ExternalAuthEndpoints;
 use Drupal\oe_newsroom\Exception\Api\ApiException;
+use Drupal\oe_newsroom\Value\AuthEmailTexts;
 use Drupal\oe_newsroom_node\Event\ManageSubscriptionsEmailAlterEvent;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -96,30 +97,23 @@ class ManageSubscriptionsAccessForm extends FormBase {
     $event = new ManageSubscriptionsEmailAlterEvent(
       $action_url,
       $action_text,
-      [
-        'email_custom_subject' => (string) $this->t('Manage your subscriptions'),
-        'email_custom_header' => (string) $this->t('Hello,'),
-        'email_custom_description' => (string) $this->t('You asked to manage your subscriptions. Use the button below to review them.'),
-        'email_custom_action_text' => $action_text,
-        'email_custom_link_valid_until' => (string) $this->t('This link is valid for 4 hours.'),
-        'email_custom_ignore_email' => (string) $this->t('If you did not request this email, you can ignore it.'),
-      ],
+      new AuthEmailTexts(
+        subject: (string) $this->t('Manage your subscriptions'),
+        header: (string) $this->t('Hello,'),
+        description: (string) $this->t('You asked to manage your subscriptions. Use the button below to review them.'),
+        actionText: $action_text,
+        linkValidUntil: (string) $this->t('This link is valid for 4 hours.'),
+        ignoreEmail: (string) $this->t('If you did not request this email, you can ignore it.'),
+      ),
     );
     $this->eventDispatcher->dispatch($event, ManageSubscriptionsEmailAlterEvent::EVENT_NAME);
 
-    $custom_texts = $event->getCustomTexts();
     try {
       $this->externalAuthEndpoints->tokenEmail(
         $email,
         $event->getActionUrl(),
         $event->getActionText(),
-        $custom_texts['email_custom_subject'] ?? NULL,
-        $custom_texts['email_custom_header'] ?? NULL,
-        $custom_texts['email_custom_description'] ?? NULL,
-        $custom_texts['email_custom_action_text'] ?? NULL,
-        $custom_texts['email_custom_link_valid_until'] ?? NULL,
-        $custom_texts['email_custom_ignore_email'] ?? NULL,
-        $custom_texts['email_custom_footer'] ?? NULL,
+        $event->getEmailTexts(),
       );
     }
     catch (ApiException | \InvalidArgumentException $exception) {

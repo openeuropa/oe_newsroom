@@ -6,6 +6,7 @@ namespace Drupal\oe_newsroom\Endpoint;
 
 use Drupal\oe_newsroom\Api\ApiClient;
 use Drupal\oe_newsroom\Api\NewsroomConnection;
+use Drupal\oe_newsroom\Value\AuthEmailTexts;
 use Drupal\oe_newsroom\Value\Sentinel\Unauthorized;
 use Webmozart\Assert\Assert;
 
@@ -32,20 +33,10 @@ class ExternalAuthEndpoints {
    *   The url must have a path, or it will not work.
    * @param string $action_text
    *   The link text for the action link.
-   * @param string|null $email_custom_subject
-   *   Optional custom subject for the authentication email.
-   * @param string|null $email_custom_header
-   *   Optional custom header for the authentication email.
-   * @param string|null $email_custom_description
-   *   Optional custom description for the authentication email.
-   * @param string|null $email_custom_action_text
-   *   Optional custom action text for the authentication email.
-   * @param string|null $email_custom_link_valid_until
-   *   Optional custom text shown under the action button.
-   * @param string|null $email_custom_ignore_email
-   *   Optional custom text shown after the panel.
-   * @param string|null $email_custom_footer
-   *   Optional custom footer for the authentication email.
+   * @param \Drupal\oe_newsroom\Value\AuthEmailTexts|null $email_texts
+   *   Optional custom texts for the authentication email. NULL and empty
+   *   values are omitted, so callers that only send the action text keep the
+   *   previous request.
    *
    * @throws \Drupal\oe_newsroom\Exception\Api\ApiException
    *   The request was denied or failed.
@@ -54,13 +45,7 @@ class ExternalAuthEndpoints {
     string $email,
     string $action_url,
     string $action_text,
-    ?string $email_custom_subject = NULL,
-    ?string $email_custom_header = NULL,
-    ?string $email_custom_description = NULL,
-    ?string $email_custom_action_text = NULL,
-    ?string $email_custom_link_valid_until = NULL,
-    ?string $email_custom_ignore_email = NULL,
-    ?string $email_custom_footer = NULL,
+    ?AuthEmailTexts $email_texts = NULL,
   ): void {
     // A url without path or trailing slash, like 'http://example.com', would
     // cause errors in the current version of Newsroom, so don't even make the
@@ -79,19 +64,8 @@ class ExternalAuthEndpoints {
       'emailLink' => $action_url,
       'emailText' => $action_text,
     ];
-    $custom_texts = [
-      'email_custom_subject' => $email_custom_subject,
-      'email_custom_header' => $email_custom_header,
-      'email_custom_description' => $email_custom_description,
-      'email_custom_action_text' => $email_custom_action_text,
-      'email_custom_link_valid_until' => $email_custom_link_valid_until,
-      'email_custom_ignore_email' => $email_custom_ignore_email,
-      'email_custom_footer' => $email_custom_footer,
-    ];
-    foreach ($custom_texts as $key => $value) {
-      if (is_string($value) && $value !== '') {
-        $payload[$key] = $value;
-      }
+    if ($email_texts !== NULL) {
+      $payload += $email_texts->toPayload();
     }
     // The response on success will just say 'Email sent.'.
     $this->apiClient->post(

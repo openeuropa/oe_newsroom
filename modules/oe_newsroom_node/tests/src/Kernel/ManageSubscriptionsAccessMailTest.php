@@ -8,6 +8,7 @@ use Drupal\Core\Form\FormState;
 use Drupal\Core\Url;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\oe_newsroom\Endpoint\ExternalAuthEndpoints;
+use Drupal\oe_newsroom\Value\AuthEmailTexts;
 use Drupal\oe_newsroom_node\Event\ManageSubscriptionsEmailAlterEvent;
 use Drupal\oe_newsroom_node\Form\ManageSubscriptionsAccessForm;
 
@@ -52,25 +53,13 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
         string $email,
         string $action_url,
         string $action_text,
-        ?string $email_custom_subject = NULL,
-        ?string $email_custom_header = NULL,
-        ?string $email_custom_description = NULL,
-        ?string $email_custom_action_text = NULL,
-        ?string $email_custom_link_valid_until = NULL,
-        ?string $email_custom_ignore_email = NULL,
-        ?string $email_custom_footer = NULL,
+        ?AuthEmailTexts $email_texts = NULL,
       ) use (&$captured): void {
         $captured = [
           'email' => $email,
           'action_url' => $action_url,
           'action_text' => $action_text,
-          'email_custom_subject' => $email_custom_subject,
-          'email_custom_header' => $email_custom_header,
-          'email_custom_description' => $email_custom_description,
-          'email_custom_action_text' => $email_custom_action_text,
-          'email_custom_link_valid_until' => $email_custom_link_valid_until,
-          'email_custom_ignore_email' => $email_custom_ignore_email,
-          'email_custom_footer' => $email_custom_footer,
+          'custom_texts' => $email_texts?->toPayload() ?? [],
         ];
       });
     $this->container->set(ExternalAuthEndpoints::class, $endpoints);
@@ -83,13 +72,14 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
         'absolute' => TRUE,
       ])->toString(),
       'action_text' => 'Manage your subscriptions',
-      'email_custom_subject' => 'Manage your subscriptions',
-      'email_custom_header' => 'Hello,',
-      'email_custom_description' => 'You asked to manage your subscriptions. Use the button below to review them.',
-      'email_custom_action_text' => 'Manage your subscriptions',
-      'email_custom_link_valid_until' => 'This link is valid for 4 hours.',
-      'email_custom_ignore_email' => 'If you did not request this email, you can ignore it.',
-      'email_custom_footer' => NULL,
+      'custom_texts' => [
+        'email_custom_subject' => 'Manage your subscriptions',
+        'email_custom_header' => 'Hello,',
+        'email_custom_description' => 'You asked to manage your subscriptions. Use the button below to review them.',
+        'email_custom_action_text' => 'Manage your subscriptions',
+        'email_custom_link_valid_until' => 'This link is valid for 4 hours.',
+        'email_custom_ignore_email' => 'If you did not request this email, you can ignore it.',
+      ],
     ], $captured);
 
     $messages = $this->container->get('messenger')->messagesByType('warning');
@@ -109,25 +99,13 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
         string $email,
         string $action_url,
         string $action_text,
-        ?string $email_custom_subject = NULL,
-        ?string $email_custom_header = NULL,
-        ?string $email_custom_description = NULL,
-        ?string $email_custom_action_text = NULL,
-        ?string $email_custom_link_valid_until = NULL,
-        ?string $email_custom_ignore_email = NULL,
-        ?string $email_custom_footer = NULL,
+        ?AuthEmailTexts $email_texts = NULL,
       ) use (&$captured): void {
         $captured = [
           'email' => $email,
           'action_url' => $action_url,
           'action_text' => $action_text,
-          'email_custom_subject' => $email_custom_subject,
-          'email_custom_header' => $email_custom_header,
-          'email_custom_description' => $email_custom_description,
-          'email_custom_action_text' => $email_custom_action_text,
-          'email_custom_link_valid_until' => $email_custom_link_valid_until,
-          'email_custom_ignore_email' => $email_custom_ignore_email,
-          'email_custom_footer' => $email_custom_footer,
+          'custom_texts' => $email_texts?->toPayload() ?? [],
         ];
       });
     $this->container->set(ExternalAuthEndpoints::class, $endpoints);
@@ -137,11 +115,16 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
       function (ManageSubscriptionsEmailAlterEvent $event): void {
         $event->setActionUrl('https://ema.example/manage-subscriptions/review');
         $event->setActionText('Review subscriptions');
-        $texts = $event->getCustomTexts();
-        $texts['email_custom_subject'] = 'Your subscription link';
-        $texts['email_custom_link_valid_until'] = 'Please confirm within 4 hours.';
-        $texts['email_custom_ignore_email'] = 'You can ignore this email.';
-        $event->setCustomTexts($texts);
+        $texts = $event->getEmailTexts();
+        $event->setEmailTexts(new AuthEmailTexts(
+          subject: 'Your subscription link',
+          header: $texts->header,
+          description: $texts->description,
+          actionText: $texts->actionText,
+          linkValidUntil: 'Please confirm within 4 hours.',
+          ignoreEmail: 'You can ignore this email.',
+          footer: $texts->footer,
+        ));
       },
     );
 
@@ -151,13 +134,14 @@ class ManageSubscriptionsAccessMailTest extends KernelTestBase {
       'email' => 'subscriber@example.com',
       'action_url' => 'https://ema.example/manage-subscriptions/review',
       'action_text' => 'Review subscriptions',
-      'email_custom_subject' => 'Your subscription link',
-      'email_custom_header' => 'Hello,',
-      'email_custom_description' => 'You asked to manage your subscriptions. Use the button below to review them.',
-      'email_custom_action_text' => 'Manage your subscriptions',
-      'email_custom_link_valid_until' => 'Please confirm within 4 hours.',
-      'email_custom_ignore_email' => 'You can ignore this email.',
-      'email_custom_footer' => NULL,
+      'custom_texts' => [
+        'email_custom_subject' => 'Your subscription link',
+        'email_custom_header' => 'Hello,',
+        'email_custom_description' => 'You asked to manage your subscriptions. Use the button below to review them.',
+        'email_custom_action_text' => 'Manage your subscriptions',
+        'email_custom_link_valid_until' => 'Please confirm within 4 hours.',
+        'email_custom_ignore_email' => 'You can ignore this email.',
+      ],
     ], $captured);
   }
 

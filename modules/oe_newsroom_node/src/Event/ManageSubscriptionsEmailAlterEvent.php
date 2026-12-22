@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\oe_newsroom_node\Event;
 
 use Drupal\Component\EventDispatcher\Event;
+use Drupal\oe_newsroom\Value\AuthEmailTexts;
 
 /**
  * Lets other modules alter the manage-subscriptions authentication email.
@@ -26,13 +27,13 @@ class ManageSubscriptionsEmailAlterEvent extends Event {
    *   Absolute URL the authentication link returns to.
    * @param string $actionText
    *   Button text sent as the legacy emailText parameter.
-   * @param array<string, string> $customTexts
-   *   Custom email texts keyed by the Newsroom parameter names.
+   * @param \Drupal\oe_newsroom\Value\AuthEmailTexts $emailTexts
+   *   Custom texts for the authentication email.
    */
   public function __construct(
     protected string $actionUrl,
     protected string $actionText,
-    protected array $customTexts,
+    protected AuthEmailTexts $emailTexts,
   ) {}
 
   /**
@@ -80,21 +81,21 @@ class ManageSubscriptionsEmailAlterEvent extends Event {
   /**
    * Gets the custom email texts.
    *
-   * @return array<string, string>
-   *   Custom texts keyed by the Newsroom parameter names.
+   * @return \Drupal\oe_newsroom\Value\AuthEmailTexts
+   *   Custom texts for the authentication email.
    */
-  public function getCustomTexts(): array {
-    return $this->customTexts;
+  public function getEmailTexts(): AuthEmailTexts {
+    return $this->emailTexts;
   }
 
   /**
    * Replaces the custom email texts.
    *
-   * @param array<string, string> $custom_texts
-   *   Custom texts keyed by the Newsroom parameter names.
+   * @param \Drupal\oe_newsroom\Value\AuthEmailTexts $email_texts
+   *   Custom texts for the authentication email.
    */
-  public function setCustomTexts(array $custom_texts): void {
-    $this->customTexts = $custom_texts;
+  public function setEmailTexts(AuthEmailTexts $email_texts): void {
+    $this->emailTexts = $email_texts;
   }
 
 }
