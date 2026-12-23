@@ -5,7 +5,10 @@ declare(strict_types=1);
 namespace Drupal\Tests\oe_newsroom\Kernel;
 
 use Drupal\KernelTests\KernelTestBase;
+use Drupal\oe_newsroom\Api\ApiClient;
+use Drupal\oe_newsroom\Api\NewsroomConnection;
 use Drupal\oe_newsroom\Endpoint\ExternalAuthEndpoints;
+use Drupal\oe_newsroom\Value\AuthEmailTexts;
 use Drupal\oe_newsroom\Value\Sentinel\Unauthorized;
 use Drupal\Tests\oe_newsroom\Constraint\AssocValuesMatch;
 use Drupal\Tests\oe_newsroom\Traits\LocalTestValuesTrait;
@@ -81,6 +84,56 @@ class ExternalAuthEndpointsTest extends KernelTestBase {
         ['2283cafb8c33c5d2be3c1db74199513c'],
       );
     }
+  }
+
+  /**
+   * Tests that optional authentication-email texts are added to the payload.
+   *
+   * The call without these texts is covered by testTokenEmail().
+   *
+   * @todo Record this request with VCR once the Newsroom service parameters
+   *   from D8EMA-6118 are merged and released.
+   */
+  public function testTokenEmailWithCustomTexts(): void {
+    $api_client = $this->createMock(ApiClient::class);
+    $api_client->expects($this->once())
+      ->method('post')
+      ->with(
+        '/auth/token',
+        [
+          'user_email' => 'person@example.com',
+          'sendEmail' => 1,
+          'emailLink' => 'https://example.com/manage-subscriptions',
+          'emailText' => 'Manage your subscriptions',
+          'email_custom_subject' => 'Manage your subscriptions',
+          'email_custom_header' => 'Hello,',
+          'email_custom_description' => 'Review your subscriptions.',
+          'email_custom_action_text' => 'Manage your subscriptions',
+          'email_custom_link_valid_until' => 'This link is valid for 4 hours.',
+          'email_custom_ignore_email' => 'Ignore this email if you did not request it.',
+          'email_custom_footer' => 'Need help? Contact support.',
+        ],
+        ['person@example.com'],
+      );
+
+    $endpoints = new ExternalAuthEndpoints(
+      $api_client,
+      $this->createMock(NewsroomConnection::class),
+    );
+    $endpoints->tokenEmail(
+      'person@example.com',
+      'https://example.com/manage-subscriptions',
+      'Manage your subscriptions',
+      new AuthEmailTexts(
+        subject: 'Manage your subscriptions',
+        header: 'Hello,',
+        description: 'Review your subscriptions.',
+        actionText: 'Manage your subscriptions',
+        linkValidUntil: 'This link is valid for 4 hours.',
+        ignoreEmail: 'Ignore this email if you did not request it.',
+        footer: 'Need help? Contact support.',
+      ),
+    );
   }
 
   /**

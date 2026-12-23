@@ -71,6 +71,9 @@ class ManageSubscriptionsAccessFormTest extends BrowserTestBase {
 
   /**
    * Tests validation, confirmation message and email prefilling.
+   *
+   * @todo Assert this request with a VCR recording once the Newsroom service
+   *   parameters from D8EMA-6118 are merged and released.
    */
   public function testFormSubmission(): void {
     $assert_session = $this->assertSession();

@@ -13,6 +13,9 @@ use Symfony\Component\DependencyInjection\Reference;
 
 /**
  * Replaces the external auth endpoint with a recorder.
+ *
+ * @todo Replace this stub with a VCR recording once the Newsroom service
+ *   parameters from D8EMA-6118 are merged and released.
  */
 class OeNewsroomNodeManageAccessTestServiceProvider extends ServiceProviderBase {
 
