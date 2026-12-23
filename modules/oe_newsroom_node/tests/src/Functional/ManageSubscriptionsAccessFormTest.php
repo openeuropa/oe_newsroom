@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\Tests\oe_newsroom_node\Functional;
 
+use Drupal\oe_newsroom_node_manage_access_test\RecordingExternalAuthEndpoints;
 use Drupal\Tests\BrowserTestBase;
 use Drupal\user\Entity\Role;
 use Drupal\user\RoleInterface;
@@ -21,6 +22,7 @@ class ManageSubscriptionsAccessFormTest extends BrowserTestBase {
   protected static $modules = [
     'block',
     'oe_newsroom_node',
+    'oe_newsroom_node_manage_access_test',
   ];
 
   /**
@@ -69,6 +71,9 @@ class ManageSubscriptionsAccessFormTest extends BrowserTestBase {
 
   /**
    * Tests validation, confirmation message and email prefilling.
+   *
+   * @todo Assert this request with a VCR recording once the Newsroom service
+   *   parameters from D8EMA-6118 are merged and released.
    */
   public function testFormSubmission(): void {
     $assert_session = $this->assertSession();
@@ -88,6 +93,20 @@ class ManageSubscriptionsAccessFormTest extends BrowserTestBase {
     $assert_session->statusCodeEquals(200);
     $assert_session->statusMessageContains('A confirmation email has been sent to your email address. Your request to access your subscription preferences has been sent. Please check your email to confirm your request for access.', 'warning');
     $assert_session->fieldValueEquals('email', 'subscriber@example.com');
+
+    $recorded = \Drupal::state()->get(RecordingExternalAuthEndpoints::STATE_KEY);
+    $this->assertIsArray($recorded);
+    $this->assertSame('subscriber@example.com', $recorded['email']);
+    $this->assertStringContainsString('/newsroom-node/manage-subscriptions', $recorded['action_url']);
+    $this->assertSame('Manage your subscriptions', $recorded['action_text']);
+    $this->assertSame([
+      'email_custom_subject' => 'Manage your subscriptions',
+      'email_custom_header' => 'Hello,',
+      'email_custom_description' => 'You asked to manage your subscriptions. Use the button below to review them.',
+      'email_custom_action_text' => 'Manage your subscriptions',
+      'email_custom_link_valid_until' => 'This link is valid for 4 hours.',
+      'email_custom_ignore_email' => 'If you did not request this email, you can ignore it.',
+    ], $recorded['custom_texts']);
   }
 
 }

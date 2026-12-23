@@ -6,6 +6,7 @@ namespace Drupal\oe_newsroom\Endpoint;
 
 use Drupal\oe_newsroom\Api\ApiClient;
 use Drupal\oe_newsroom\Api\NewsroomConnection;
+use Drupal\oe_newsroom\Value\AuthEmailTexts;
 use Drupal\oe_newsroom\Value\Sentinel\Unauthorized;
 use Webmozart\Assert\Assert;
 
@@ -32,6 +33,10 @@ class ExternalAuthEndpoints {
    *   The url must have a path, or it will not work.
    * @param string $action_text
    *   The link text for the action link.
+   * @param \Drupal\oe_newsroom\Value\AuthEmailTexts|null $email_texts
+   *   Optional custom texts for the authentication email. NULL and empty
+   *   values are omitted, so callers that only send the action text keep the
+   *   previous request.
    *
    * @throws \Drupal\oe_newsroom\Exception\Api\ApiException
    *   The request was denied or failed.
@@ -40,6 +45,7 @@ class ExternalAuthEndpoints {
     string $email,
     string $action_url,
     string $action_text,
+    ?AuthEmailTexts $email_texts = NULL,
   ): void {
     // A url without path or trailing slash, like 'http://example.com', would
     // cause errors in the current version of Newsroom, so don't even make the
@@ -48,19 +54,23 @@ class ExternalAuthEndpoints {
     if (!is_array($url_parts) || !isset($url_parts['path'])) {
       throw new \InvalidArgumentException(sprintf("Expected a url with path, found '%s'.", $action_url));
     }
+    $payload = [
+      'user_email' => $email,
+      'sendEmail' => 1,
+      // The same endpoint also handles the non-email operation, so
+      // email-specific request parameters are prefixed with 'email'.
+      // The method parameter names are intentionally different, the term
+      // 'email' is already in the method name.
+      'emailLink' => $action_url,
+      'emailText' => $action_text,
+    ];
+    if ($email_texts !== NULL) {
+      $payload += $email_texts->toPayload();
+    }
     // The response on success will just say 'Email sent.'.
     $this->apiClient->post(
       '/auth/token',
-      [
-        'user_email' => $email,
-        'sendEmail' => 1,
-        // The same endpoint also handles the non-email operation, so
-        // email-specific request parameters are prefixed with 'email'.
-        // The method parameter names are intentionally different, the term
-        // 'email' is already in the method name.
-        'emailLink' => $action_url,
-        'emailText' => $action_text,
-      ],
+      $payload,
       [$email],
     );
   }
